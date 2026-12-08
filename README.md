@@ -5,7 +5,7 @@ MacBook Pro 14", Keychron K8, Logitech G502 X, iPhone 13 Pro, Hue Play bars,
 Focal speakers on stands, office chairs and a furnished room. Click any item to
 move it, rotate it or change its settings.
 
-Live demo: https://favlucas.github.io/desk-configurator/
+Live demo: https://lucasreydev.github.io/desk-configurator/
 
 ## Run locally
 
