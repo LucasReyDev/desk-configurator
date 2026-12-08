@@ -5,6 +5,7 @@ import type { PeripheralId } from '../data/catalog'
 import { roomBounds } from '../utils/room'
 import { aimYaw, listenerPosition, speakerPreset } from '../utils/listening'
 import type { SpeakerPresetId } from '../utils/listening'
+import { OWNER_PRESET } from '../data/ownerPreset'
 
 export type TopMaterialId = 'inox' | 'bamboo' | 'terrazzo' | 'fenix' | 'alu'
 export type LegStyle =
@@ -306,7 +307,9 @@ const PRESETS_KEY = 'desk-configurator:presets'
 function readPresets(): SavedPreset[] {
   try {
     const raw = localStorage.getItem(PRESETS_KEY)
-    return raw ? (JSON.parse(raw) as SavedPreset[]) : []
+    // first visit: start the list with the owner's setup
+    if (raw === null) return [OWNER_PRESET]
+    return JSON.parse(raw) as SavedPreset[]
   } catch {
     return []
   }
@@ -536,7 +539,8 @@ export const useSetupStore = create<SetupState>()(
       // older sessions are passed through as-is and repaired by restore() in merge
       migrate: (persisted) => persisted as Snapshot,
       partialize: (s) => ({ config: s.config, placements: s.placements }),
-      merge: (persisted, current) => ({ ...current, ...restore((persisted ?? {}) as Partial<Snapshot>) }),
+      // first visit (nothing saved yet): open on the owner's setup
+      merge: (persisted, current) => ({ ...current, ...restore((persisted ?? OWNER_PRESET) as Partial<Snapshot>) }),
     },
   ),
 )
