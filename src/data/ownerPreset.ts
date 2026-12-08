@@ -189,7 +189,7 @@ const CURRENT_PRESET = {
   "savedAt": 1796745496705,
   "config": {
     "width": 1.6,
-    "depth": 0.8,
+    "depth": 0.77,
     "thickness": 0.034,
     "height": 0.804,
     "topMaterial": "ikeaWhite",
