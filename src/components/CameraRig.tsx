@@ -24,6 +24,11 @@ export function CameraRig() {
     void controls.setLookAt(...pos, ...target, request.nonce > 0)
   }, [request, camera])
 
+  // dev handle for scripted close-ups: window.__cam.setLookAt(...)
+  useEffect(() => {
+    if (import.meta.env.DEV && ref.current) (window as unknown as { __cam: CameraControls }).__cam = ref.current
+  }, [])
+
   return (
     <CameraControls
       ref={ref}

@@ -168,7 +168,7 @@ const p = (x: number, z: number, rotY = 0): Placement => ({ x, z, rotY, visible:
 const DEFAULT_SPEAKERS = speakerPreset('triangle', DEFAULT_CONFIG)
 
 /** Xeneon Edge center, in the LG's frame: just ahead of the tips of its feet. */
-const XENEON_AHEAD = 0.14
+const XENEON_AHEAD = 0.13
 const XENEON_GAP = 0.008
 
 /** One or two Xeneon Edge screens centered under the LG, side by side, turned like it. */

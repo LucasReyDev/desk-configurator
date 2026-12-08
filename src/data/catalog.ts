@@ -48,14 +48,15 @@ const hue = (n: 1 | 2 | 3 | 4): PeripheralSpec => ({
 
 /**
  * Corsair Xeneon Edge 14.5" touchscreen: 372 x 120 x 22 mm (Corsair), on its
- * magnetic stand, leaning back. The footprint includes the stand.
+ * desk stand, reclined. The footprint includes the stand.
  */
 const xeneon = (n: 1 | 2): PeripheralSpec => ({
   id: `xeneon${n}` as PeripheralId,
   label: `Corsair Xeneon Edge ${n}`,
   surface: 'plate',
-  size: { w: 0.372, d: 0.095, h: 0.12 },
-  footprint: { hx: 0.186, hz: 0.048 },
+  // stand side frames add 1 cm each side; reclined 25 deg it stands 11.8 cm tall, 7.7 cm deep
+  size: { w: 0.395, d: 0.077, h: 0.118 },
+  footprint: { hx: 0.198, hz: 0.039 },
   listed: true,
 })
 
