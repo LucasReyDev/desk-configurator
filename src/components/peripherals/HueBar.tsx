@@ -15,8 +15,9 @@ const BAR_LUMINANCE = 70
  * at this angle, so the bar settles tipped about 15 deg to either side.
  */
 const REST_ANGLE = THREE.MathUtils.degToRad(15)
-const END_CAP = 0.004
 const CAP_BEVEL = 0.001
+/** Seen from the light face, the ends are rounded with this corner radius. */
+const END_R = 0.017
 
 /** Cross-section with the light face up, in (z, y): ridge at the origin, face at y = depth. */
 function profilePoints(): [number, number][] {
@@ -60,23 +61,39 @@ function roundedShape(points: [number, number][], radius: number) {
 }
 
 /**
- * Extrudes the profile along local X, centered on x = 0. The shape's x is
- * the profile's -z so that turning the extrusion axis onto X keeps the
- * profile's +z on world +z.
+ * Narrows the bar toward its ends so that, seen from the light face, they are
+ * rounded: |z| is scaled down to the corner arc within END_R of each end.
  */
-function barGeometry(length: number, bevel: number) {
+function roundEnds(geo: THREE.BufferGeometry, length: number) {
+  const half = HUE_BAR_SIZE.width / 2
+  const pos = geo.attributes.position
+  for (let i = 0; i < pos.count; i++) {
+    const d = Math.abs(pos.getX(i)) - (length / 2 - END_R)
+    if (d <= 0) continue
+    const hw = half - END_R + Math.sqrt(Math.max(0, END_R * END_R - d * d))
+    pos.setZ(i, (pos.getZ(i) * hw) / half)
+  }
+  geo.computeVertexNormals()
+  return geo
+}
+
+/**
+ * Extrudes the profile along local X, centered on x = 0, then rounds its
+ * ends. The shape's x is the profile's -z so that turning the extrusion axis
+ * onto X keeps the profile's +z on world +z.
+ */
+function barGeometry(length: number) {
   const pts = profilePoints().map(([z, y]) => [-z, y] as [number, number])
   const geo = new THREE.ExtrudeGeometry(roundedShape(pts.reverse(), 0.003), {
     depth: length,
-    bevelEnabled: bevel > 0,
-    bevelThickness: bevel,
-    bevelSize: bevel,
-    bevelSegments: 2,
+    bevelEnabled: false,
     curveSegments: 4,
+    // fine steps so the rounded ends follow their arc
+    steps: Math.ceil(length / 0.0012),
   })
   geo.translate(0, 0, -length / 2)
   geo.rotateY(Math.PI / 2)
-  return geo
+  return roundEnds(geo, length)
 }
 
 /** One bar's light: the master switch and the bar's own switch must both be on. */
@@ -107,24 +124,23 @@ export function HueBar({ id }: { id: HueId }) {
   const angle = lean === 'wall' ? -REST_ANGLE : REST_ANGLE
 
   const parts = useMemo(() => {
-    const body = barGeometry(L - 2 * END_CAP, 0)
-    const cap = barGeometry(END_CAP - 2 * CAP_BEVEL, CAP_BEVEL)
+    const body = barGeometry(L)
+    // light face: the same rounded outline, inset from the housing edge
+    const face = new THREE.PlaneGeometry(L - 0.006, FW - 2 * CAP_BEVEL - 0.009, 200, 1)
+    face.rotateX(-Math.PI / 2)
+    roundEnds(face, L - 0.004)
     // seat the tipped bar on the plate: lowest point at y = 0, centered in z
-    const tipped = new THREE.Matrix4().makeRotationX(angle)
-    const box = new THREE.Box3()
-    for (const g of [body, cap]) {
-      const probe = g.clone().applyMatrix4(tipped)
-      probe.computeBoundingBox()
-      box.union(probe.boundingBox as THREE.Box3)
-      probe.dispose()
-    }
+    const probe = body.clone().applyMatrix4(new THREE.Matrix4().makeRotationX(angle))
+    probe.computeBoundingBox()
+    const box = probe.boundingBox as THREE.Box3
+    probe.dispose()
     const center = box.getCenter(new THREE.Vector3())
-    return { body, cap, lift: -box.min.y, shiftZ: -center.z }
-  }, [L, angle])
+    return { body, face, lift: -box.min.y, shiftZ: -center.z }
+  }, [L, FW, angle])
   useEffect(
     () => () => {
       parts.body.dispose()
-      parts.cap.dispose()
+      parts.face.dispose()
     },
     [parts],
   )
@@ -145,13 +161,12 @@ export function HueBar({ id }: { id: HueId }) {
   }, [color, intensity, on, white])
   useEffect(() => () => diffuser.dispose(), [diffuser])
 
-  // white model: white aluminium housing and soft-touch white end caps
+  // white model: white aluminium housing
   const whiteMats = useMemo(
     () =>
       white
         ? {
             body: new THREE.MeshPhysicalMaterial({ color: '#efeeea', roughness: 0.38, metalness: 0.15, clearcoat: 0.2, clearcoatRoughness: 0.4 }),
-            cap: new THREE.MeshStandardMaterial({ color: '#e9e8e4', roughness: 0.6 }),
           }
         : null,
     [white],
@@ -159,32 +174,18 @@ export function HueBar({ id }: { id: HueId }) {
   useEffect(
     () => () => {
       whiteMats?.body.dispose()
-      whiteMats?.cap.dispose()
     },
     [whiteMats],
   )
 
   const faceY = FD - CAP_BEVEL
-  const faceW = FW - 2 * CAP_BEVEL - 0.005 - 0.004
 
   return (
     <group position={[0, parts.lift, parts.shiftZ]} rotation={[angle, 0, 0]}>
       {/* aluminium body between two soft-touch end caps */}
       <mesh geometry={parts.body} material={whiteMats?.body ?? m.blackMatte} castShadow receiveShadow />
-      {[-1, 1].map((side) => (
-        <mesh
-          key={side}
-          geometry={parts.cap}
-          position={[side * (L / 2 - END_CAP / 2), 0, 0]}
-          material={whiteMats?.cap ?? m.softTouch}
-          castShadow
-          receiveShadow
-        />
-      ))}
       {/* glowing face, 0.8 mm above the top of the profile */}
-      <mesh position={[0, faceY + 0.0008, 0]} rotation={[-Math.PI / 2, 0, 0]} material={diffuser}>
-        <planeGeometry args={[L - 2 * END_CAP - 0.006, faceW]} />
-      </mesh>
+<mesh geometry={parts.face} position={[0, faceY + 0.0008, 0]} material={diffuser} />
       {lit && (
         <rectAreaLight
           position={[0, faceY + 0.003, 0]}
