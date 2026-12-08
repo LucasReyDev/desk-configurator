@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef } from 'react'
 import type { RefObject } from 'react'
 import * as THREE from 'three'
 import { useFrame, useThree } from '@react-three/fiber'
-import { ContactShadows } from '@react-three/drei'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { useShallow } from 'zustand/react/shallow'
 import { useSetupStore } from '../store/useSetupStore'
@@ -10,6 +9,11 @@ import { isMetallicTop, useTopMaterial } from '../materials/deskMaterials'
 import { Legs } from './Legs'
 import { DeskGrid } from './DeskGrid'
 import { reflectionMask } from '../store/reflectionMask'
+import { useSceneRevision } from '../store/sceneRevision'
+import { ContactShadowsOnChange } from './ContactShadowsOnChange'
+import type { ThreeEvent } from '@react-three/fiber'
+import type { DeskPart } from '../store/useSetupStore'
+import { deskPartRegistry } from '../store/objectRegistry'
 
 /**
  * Realtime reflections for metallic plates: a cube camera renders the scene
@@ -33,7 +37,9 @@ function PlateReflection({
     const cam = new THREE.CubeCamera(0.02, 30, rt)
     return { target: rt, camera: cam }
   }, [])
-  const frame = useRef(0)
+  const pending = useRef(2)
+  // a change re-captures on the next two frames (effects may land one frame late); camera moves never do
+  useEffect(() => useSceneRevision.subscribe(() => (pending.current = 2)), [])
 
   useEffect(() => {
     material.envMap = target.texture
@@ -49,9 +55,9 @@ function PlateReflection({
   useEffect(() => () => target.dispose(), [target])
 
   useFrame(() => {
-    // refresh every other frame: plenty for dragging peripherals around
-    frame.current = (frame.current + 1) % 2
-    if (frame.current !== 0 || !plate.current) return
+    // six renders of the room: only when what it reflects has changed
+    if (pending.current <= 0 || !plate.current) return
+    pending.current--
     camera.position.set(0, y + 0.18, 0.1)
     camera.updateMatrixWorld()
     const autoShadow = gl.shadowMap.autoUpdate
@@ -68,6 +74,32 @@ function PlateReflection({
   })
 
   return null
+}
+
+/** Ref callback keeping a desk part in the registry the selection outline reads. */
+function registerPart(part: DeskPart) {
+  return (obj: THREE.Group | null) => {
+    if (obj) deskPartRegistry.set(part, obj)
+    else deskPartRegistry.delete(part)
+  }
+}
+
+/** Click handlers that open the settings of a desk part (peripherals on top stop the event first). */
+function focusHandlers(part: DeskPart) {
+  return {
+    onClick: (e: ThreeEvent<MouseEvent>) => {
+      e.stopPropagation()
+      if (e.delta > 3) return
+      useSetupStore.getState().setFocus(part)
+    },
+    onPointerOver: (e: ThreeEvent<PointerEvent>) => {
+      e.stopPropagation()
+      document.body.style.cursor = 'pointer'
+    },
+    onPointerOut: () => {
+      document.body.style.cursor = ''
+    },
+  }
 }
 
 export function Desk() {
@@ -101,17 +133,21 @@ export function Desk() {
 
   return (
     <group>
-      <mesh
-        ref={plate}
-        geometry={geometry}
-        material={material}
-        position={[0, height - thickness / 2, 0]}
-        castShadow
-        receiveShadow
-      />
-      <Legs />
+      <group ref={registerPart('plate')} {...focusHandlers('plate')}>
+        <mesh
+          ref={plate}
+          geometry={geometry}
+          material={material}
+          position={[0, height - thickness / 2, 0]}
+          castShadow
+          receiveShadow
+        />
+      </group>
+      <group ref={registerPart('legs')} {...focusHandlers('legs')}>
+        <Legs />
+      </group>
       {/* soft contact occlusion under every object resting on the plate */}
-      <ContactShadows
+      <ContactShadowsOnChange
         ref={contact}
         position={[0, height + 0.0006, 0]}
         scale={[width, depth]}

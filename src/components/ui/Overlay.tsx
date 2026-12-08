@@ -6,7 +6,8 @@ import { CAMERA_VIEWS } from '../../data/cameras'
 import { cm } from '../../utils/format'
 import { MONITOR_PANEL } from '../../data/catalog'
 import { CC_BY, MODEL_CREDITS } from '../../data/modelCredits'
-import { ItemActions } from './ItemActions'
+import { DeskPartPanel, ItemActions } from './ItemActions'
+import { isShippedPreset } from '../../data/ownerPreset'
 
 function PresetPanel() {
   const { presets, savePreset, loadPreset, deletePreset, resetAll, width, depth } = useSetupStore(
@@ -56,9 +57,13 @@ function PresetPanel() {
                   {Math.round(p.config.width * 100)}x{Math.round(p.config.depth * 100)} · h {Math.round(p.config.height * 100)}
                 </small>
               </button>
-              <button className="presets__delete" onClick={() => deletePreset(p.name)} aria-label={`Supprimer ${p.name}`}>
-                ×
-              </button>
+              {isShippedPreset(p) ? (
+                <span className="presets__delete" title="Preset de la page" aria-hidden />
+              ) : (
+                <button className="presets__delete" onClick={() => deletePreset(p.name)} aria-label={`Supprimer ${p.name}`}>
+                  ×
+                </button>
+              )}
             </li>
           ))}
         </ul>
@@ -86,19 +91,21 @@ function CameraBar() {
 }
 
 function SelectionHint() {
-  const { selectedId, mode, setMode, select, placement } = useSetupStore(
+  const { selectedId, focus, mode, setMode, select, placement } = useSetupStore(
     useShallow((s) => ({
       selectedId: s.selectedId,
+      focus: s.focus,
       mode: s.transformMode,
       setMode: s.setTransformMode,
       select: s.select,
       placement: s.selectedId ? s.placements[s.selectedId] : null,
     })),
   )
+  if (focus) return <DeskPartPanel part={focus} />
   if (!selectedId || !placement) {
     return (
       <div className="panel hint">
-        Cliquez un périphérique pour le déplacer. <kbd>G</kbd> grille, <kbd>M</kbd> cotes.
+        Cliquez un périphérique pour le déplacer, ou le plateau et les pieds pour leurs réglages. <kbd>G</kbd> grille, <kbd>M</kbd> cotes.
       </div>
     )
   }
@@ -122,6 +129,23 @@ function SelectionHint() {
         </button>
       </div>
       <ItemActions id={selectedId} />
+    </div>
+  )
+}
+
+/** Day / night switch, next to undo and redo. */
+function TimeBar() {
+  const time = useSetupStore((s) => s.config.timeOfDay)
+  const setTime = (timeOfDay: 'day' | 'night') => useSetupStore.getState().applyConfig({ timeOfDay })
+  return (
+    <div className="panel history" role="group" aria-label="Moment de la journée">
+      <button className={time === 'day' ? 'is-active' : ''} onClick={() => setTime('day')}>
+        Jour
+      </button>
+      <button className={time === 'night' ? 'is-active' : ''} onClick={() => setTime('night')}>
+        <kbd>N</kbd>
+        Nuit
+      </button>
     </div>
   )
 }
@@ -201,7 +225,10 @@ export function Overlay() {
         <h1 className="brand">
           Desk Setup <span>Configurator</span>
         </h1>
-        <HistoryBar />
+        <div className="overlay__row">
+          <HistoryBar />
+          <TimeBar />
+        </div>
         <SelectionHint />
         <DockClearanceWarning />
         <Credits />

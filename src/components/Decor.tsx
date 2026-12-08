@@ -5,7 +5,7 @@ import { useFrame } from '@react-three/fiber'
 import { useShallow } from 'zustand/react/shallow'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { useSetupStore } from '../store/useSetupStore'
+import { useNight, useSetupStore } from '../store/useSetupStore'
 import { roomBounds } from '../utils/room'
 import { createCanvas, mulberry32 } from '../materials/noise'
 import { fineNoise, variant, wood } from '../materials/textures'
@@ -818,6 +818,14 @@ function ArcLamp({ kit, reach, roomH }: { kit: DecorKit; reach: number; roomH: n
     return { tube: new THREE.TubeGeometry(curve, 40, 0.011, 6) }
   }, [reach, apex])
   useDispose(owned)
+  const night = useNight()
+  useEffect(() => {
+    // lit in the evening: a bright warm shade and bulb
+    const shade = kit.shade as THREE.MeshStandardMaterial
+    const bulb = kit.bulb as THREE.MeshStandardMaterial
+    shade.emissiveIntensity = night ? 1.1 : 0.25
+    bulb.emissiveIntensity = night ? 6 : 2.5
+  }, [night, kit])
   return (
     <group>
       <mesh
@@ -831,6 +839,14 @@ function ArcLamp({ kit, reach, roomH }: { kit: DecorKit; reach: number; roomH: n
       <mesh geometry={owned.tube} material={kit.blackMetal} castShadow />
       <mesh geometry={kit.shadeGeo} material={kit.shade} position={[end.x, end.y - 0.17, 0]} castShadow />
       <mesh geometry={kit.bulbGeo} material={kit.bulb} position={[end.x, end.y - 0.1, 0]} />
+      {/* always mounted (dark by day) so switching day and night does not recompile every shader */}
+      <pointLight
+        position={[end.x, end.y - 0.16, 0]}
+        color="#ffcf94"
+        intensity={night ? 2.2 : 0}
+        distance={6}
+        decay={2}
+      />
     </group>
   )
 }

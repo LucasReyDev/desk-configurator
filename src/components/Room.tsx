@@ -1,13 +1,13 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
-import { ContactShadows } from '@react-three/drei'
 import { useShallow } from 'zustand/react/shallow'
-import { useSetupStore } from '../store/useSetupStore'
+import { useNight, useSetupStore } from '../store/useSetupStore'
 import type { FloorType } from '../store/useSetupStore'
 import { concrete, fineNoise, parquet, variant } from '../materials/textures'
-import { createCanvas } from '../materials/noise'
+import { createCanvas, mulberry32 } from '../materials/noise'
 import { roomBounds } from '../utils/room'
+import { ContactShadowsOnChange } from './ContactShadowsOnChange'
 
 /** Real size of one wall noise tile (the old 10 m wall used 20 repeats). */
 const WALL_NOISE_TILE = 0.5
@@ -190,19 +190,32 @@ function useLeftWallGeometry(D: number, H: number, cz: number, win: WindowLayout
   return geo
 }
 
-/** Soft daylight sky over a hazy tree line, painted in world-height bands so the horizon sits at eye level. */
-function paintSky() {
+/**
+ * Outdoor backdrop over a tree line, painted in world-height bands so the
+ * horizon sits at eye level. By day: soft blue sky and clouds. By night: deep
+ * blue sky, stars, the moon, dark ridges and lit windows of distant houses.
+ */
+function paintSky(night: boolean) {
   const W = 1024
   const S = 1024
   const { canvas, ctx } = createCanvas(W, S)
   const py = (y: number) => (1 - (y - SKY_Y0) / SKY_SPAN) * S
   const sky = ctx.createLinearGradient(0, py(SKY_Y0 + SKY_SPAN), 0, py(HORIZON_Y - 0.2))
-  sky.addColorStop(0, '#8db4dc')
-  sky.addColorStop(0.45, '#bcd5eb')
-  sky.addColorStop(0.85, '#e4edf0')
-  sky.addColorStop(1, '#f1f0ea')
+  const stops = night ? ['#070b1f', '#101a3a', '#27304f', '#4a4258'] : ['#8db4dc', '#bcd5eb', '#e4edf0', '#f1f0ea']
+  sky.addColorStop(0, stops[0])
+  sky.addColorStop(0.45, stops[1])
+  sky.addColorStop(0.85, stops[2])
+  sky.addColorStop(1, stops[3])
   ctx.fillStyle = sky
   ctx.fillRect(0, 0, W, S)
+  if (night) {
+    paintNight(ctx, W, S, py)
+    const tex = new THREE.CanvasTexture(canvas)
+    tex.colorSpace = THREE.SRGBColorSpace
+    tex.wrapS = THREE.RepeatWrapping
+    tex.anisotropy = 4
+    return tex
+  }
   // a few soft clouds
   const cloud = (x: number, y: number, r: number, a: number) => {
     for (const ox of [-W, 0, W]) {
@@ -263,6 +276,126 @@ function paintSky() {
   tex.wrapS = THREE.RepeatWrapping
   tex.anisotropy = 4
   return tex
+}
+
+/** Night sky details: stars, moon, black ridges and a scatter of lit house windows. */
+function paintNight(ctx: CanvasRenderingContext2D, W: number, S: number, py: (y: number) => number) {
+  const rand = mulberry32(7)
+  // stars, denser and brighter higher up
+  for (let i = 0; i < 520; i++) {
+    const x = rand() * W
+    const y = HORIZON_Y + 0.6 + rand() ** 0.7 * (SKY_Y0 + SKY_SPAN - HORIZON_Y - 0.6)
+    const r = rand() < 0.08 ? 1.6 : 0.8
+    ctx.fillStyle = `rgba(255,255,255,${0.35 + rand() * 0.6})`
+    ctx.fillRect(x, py(y), r, r)
+  }
+  // moon with a soft halo
+  const mx = W * 0.62
+  const my = py(4.2)
+  const halo = ctx.createRadialGradient(mx, my, 0, mx, my, 120)
+  halo.addColorStop(0, 'rgba(220,228,255,0.35)')
+  halo.addColorStop(1, 'rgba(220,228,255,0)')
+  ctx.fillStyle = halo
+  ctx.fillRect(mx - 120, my - 120, 240, 240)
+  ctx.fillStyle = '#f2f1ea'
+  ctx.beginPath()
+  ctx.arc(mx, my, 20, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = 'rgba(190,190,180,0.35)'
+  ctx.beginPath()
+  ctx.arc(mx - 6, my - 4, 5, 0, Math.PI * 2)
+  ctx.arc(mx + 7, my + 6, 3.5, 0, Math.PI * 2)
+  ctx.fill()
+
+  const ridgeY = (base: number, amps: [number, number, number][], t: number) => {
+    let y = base
+    for (const [a, f, ph] of amps) y += a * Math.abs(Math.sin(Math.PI * (f * t + ph)))
+    return y
+  }
+  const ridge = (base: number, amps: [number, number, number][], color: string) => {
+    ctx.beginPath()
+    ctx.moveTo(0, S)
+    for (let x = 0; x <= W; x += 4) ctx.lineTo(x, py(ridgeY(base, amps, x / W)))
+    ctx.lineTo(W, S)
+    ctx.closePath()
+    ctx.fillStyle = color
+    ctx.fill()
+  }
+  // houses on the far hill: lit windows just under its crest
+  const far: [number, number, number][] = [
+    [0.35, 5, 0.1],
+    [0.18, 13, 0.3],
+    [0.06, 41, 0.7],
+  ]
+  ridge(HORIZON_Y, far, '#1f2638')
+  for (let i = 0; i < 70; i++) {
+    const x = rand() * W
+    const top = ridgeY(HORIZON_Y, far, x / W)
+    const y = top - 0.08 - rand() * 0.45
+    const warm = rand() < 0.8
+    ctx.fillStyle = warm ? `rgba(255,${190 + Math.floor(rand() * 40)},120,0.9)` : 'rgba(190,215,255,0.8)'
+    ctx.fillRect(x, py(y), 2 + rand() * 2, 2)
+  }
+  ridge(
+    HORIZON_Y - 0.55,
+    [
+      [0.45, 7, 0.6],
+      [0.2, 17, 0.2],
+      [0.07, 53, 0.4],
+    ],
+    '#151b28',
+  )
+  ridge(
+    HORIZON_Y - 1.6,
+    [
+      [0.5, 4, 0.35],
+      [0.25, 11, 0.8],
+    ],
+    '#0d111a',
+  )
+}
+
+/**
+ * Backdrop material that only shows through the window openings: each pixel
+ * traces the view ray back to the inner wall plane and is dropped unless it
+ * crosses an opening. The backdrop can then stay on from any camera position
+ * without showing as a billboard beside the room.
+ */
+function clippedSkyMaterial(map: THREE.Texture) {
+  const mat = new THREE.MeshBasicMaterial({ map, fog: false })
+  const uniforms = {
+    uWallX: { value: 0 },
+    uOpenings: { value: [new THREE.Vector4(), new THREE.Vector4()] },
+    uCount: { value: 0 },
+  }
+  mat.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms)
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vSkyWorld;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvSkyWorld = (modelMatrix * vec4(position, 1.0)).xyz;')
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vSkyWorld;
+uniform float uWallX;
+uniform vec4 uOpenings[2];
+uniform int uCount;`,
+      )
+      .replace(
+        'void main() {',
+        `void main() {
+  vec3 ray = vSkyWorld - cameraPosition;
+  vec3 hit = cameraPosition + ray * ((uWallX - cameraPosition.x) / ray.x);
+  bool open = false;
+  for (int i = 0; i < 2; i++) {
+    vec4 o = uOpenings[i];
+    if (i < uCount && hit.z > o.x && hit.z < o.y && hit.y > o.z && hit.y < o.w) open = true;
+  }
+  if (!open) discard;`,
+      )
+  }
+  return { mat, uniforms }
 }
 
 interface WindowKit {
@@ -406,7 +539,6 @@ function WindowUnit({ kit, x, z, win }: WindowUnitProps) {
 interface WindowsProps {
   win: WindowLayout
   xMin: number
-  xMax: number
   zBack: number
   zFront: number
   H: number
@@ -414,15 +546,14 @@ interface WindowsProps {
 
 /**
  * Window fittings and the outdoor backdrop. Like the walls, they disappear
- * when the camera is behind the left wall, and the backdrop only shows from
- * inside the room, where nothing but the openings can reveal it.
+ * when the camera is behind the left wall; the backdrop is clipped to the
+ * openings, so it shows through them from any angle.
  */
-function Windows({ win, xMin, xMax, zBack, zFront, H }: WindowsProps) {
+function Windows({ win, xMin, zBack, zFront, H }: WindowsProps) {
   const group = useRef<THREE.Group>(null)
-  const backdrop = useRef<THREE.Mesh>(null)
-  const kit = useMemo<WindowKit & { skyTex: THREE.Texture; sky: THREE.MeshBasicMaterial }>(() => {
-    const skyTex = paintSky()
-    return {
+  const night = useNight()
+  const kit = useMemo<WindowKit>(
+    () => ({
       box: new THREE.BoxGeometry(1, 1, 1),
       plane: new THREE.PlaneGeometry(1, 1),
       roll: new THREE.CylinderGeometry(1, 1, 1, 12),
@@ -439,17 +570,35 @@ function Windows({ win, xMin, xMax, zBack, zFront, H }: WindowsProps) {
       sill: new THREE.MeshStandardMaterial({ color: '#ecebe6', roughness: 0.35 }),
       reveal: new THREE.MeshStandardMaterial({ color: '#e9e5de', roughness: 0.92 }),
       blind: new THREE.MeshStandardMaterial({ color: '#eee9e0', roughness: 0.95 }),
-      skyTex,
-      // stays at or under 1.0 so bloom (threshold 1) does not flare the whole opening; fog would grey it out
-      sky: new THREE.MeshBasicMaterial({ map: skyTex, fog: false }),
-    }
-  }, [])
+    }),
+    [],
+  )
   useEffect(
     () => () => {
       for (const v of Object.values(kit)) v.dispose()
     },
     [kit],
   )
+  // stays at or under 1.0 so bloom (threshold 1) does not flare the whole opening; fog would grey it out
+  const sky = useMemo(() => {
+    const tex = paintSky(night)
+    return { tex, ...clippedSkyMaterial(tex) }
+  }, [night])
+  useEffect(
+    () => () => {
+      sky.tex.dispose()
+      sky.mat.dispose()
+    },
+    [sky],
+  )
+  useLayoutEffect(() => {
+    // the openings, on the inner face of the wall, a little oversized so the frames and reveals do the trimming
+    sky.uniforms.uWallX.value = xMin
+    sky.uniforms.uCount.value = win.centers.length
+    win.centers.forEach((z, i) => {
+      sky.uniforms.uOpenings.value[i].set(z - win.width / 2 - 0.02, z + win.width / 2 + 0.02, win.sill - 0.02, win.sill + win.height + 0.02)
+    })
+  }, [sky, xMin, win])
 
   const D = zFront - zBack
   const cz = (zBack + zFront) / 2
@@ -468,12 +617,7 @@ function Windows({ win, xMin, xMax, zBack, zFront, H }: WindowsProps) {
   useEffect(() => () => skyGeo.dispose(), [skyGeo])
 
   useFrame(({ camera }) => {
-    const p = camera.position
-    const inFront = p.x > xMin
-    if (group.current) group.current.visible = inFront
-    if (backdrop.current) {
-      backdrop.current.visible = inFront && p.x < xMax && p.z > zBack && p.z < zFront && p.y > 0 && p.y < H
-    }
+    if (group.current) group.current.visible = camera.position.x > xMin
   })
 
   return (
@@ -482,9 +626,8 @@ function Windows({ win, xMin, xMax, zBack, zFront, H }: WindowsProps) {
         <WindowUnit key={z} kit={kit} x={xMin} z={z} win={win} />
       ))}
       <mesh
-        ref={backdrop}
         geometry={skyGeo}
-        material={kit.sky}
+        material={sky.mat}
         position={[xMin - WALL_T - 0.9, H / 2, cz]}
         rotation={[0, Math.PI / 2, 0]}
       />
@@ -505,6 +648,7 @@ interface DaylightProps {
  */
 function Daylight({ win, xMin, cz }: DaylightProps) {
   const light = useRef<THREE.RectAreaLight>(null)
+  const night = useNight()
   const z0 = win ? win.centers[0] - win.width / 2 : cz - 0.5
   const z1 = win ? win.centers[win.centers.length - 1] + win.width / 2 : cz + 0.5
   const y = win ? win.sill + win.height / 2 : 1.4
@@ -519,8 +663,8 @@ function Daylight({ win, xMin, cz }: DaylightProps) {
       position={[xMin + 0.02, y, zc]}
       width={z1 - z0}
       height={win ? win.height : 1}
-      color="#eef3ff"
-      intensity={win ? 0.6 : 0}
+      color={night ? '#6f83c0' : '#eef3ff'}
+      intensity={win ? (night ? 0.12 : 0.6) : 0}
     />
   )
 }
@@ -606,12 +750,12 @@ export function Room() {
       <Skirting position={[xMin, 0, cz]} rotY={Math.PI / 2} length={sideLen} topLength={sideLen} material={skirt} />
       <Skirting position={[xMax, 0, cz]} rotY={-Math.PI / 2} length={sideLen} topLength={sideLen} material={skirt} />
 
-      {win && <Windows win={win} xMin={xMin} xMax={xMax} zBack={zBack} zFront={zFront} H={H} />}
+      {win && <Windows win={win} xMin={xMin} zBack={zBack} zFront={zFront} H={H} />}
       <Daylight win={win} xMin={xMin} cz={cz} />
 
       {/* contact shadows over the whole floor (so decor shadows are not cut by the plane edge), just
           above the decor rug (top at 4 mm): the shadow camera starts at this plane, so the rug is not a caster */}
-      <ContactShadows
+      <ContactShadowsOnChange
         position={[centerX, 0.0065, cz]}
         scale={[W, D]}
         far={1.3}

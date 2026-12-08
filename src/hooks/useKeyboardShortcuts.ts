@@ -46,6 +46,9 @@ export function useKeyboardShortcuts() {
         case 'm':
           s.applyConfig({ showDimensions: !s.config.showDimensions })
           break
+        case 'n':
+          s.applyConfig({ timeOfDay: s.config.timeOfDay === 'night' ? 'day' : 'night' })
+          break
       }
     }
     window.addEventListener('keydown', onKey)

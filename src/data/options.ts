@@ -1,4 +1,4 @@
-import type { ChairModel, MacbookMode, SpeakerStandStyle } from '../store/useSetupStore'
+import type { ChairModel, LegStyle, MacbookMode, SpeakerStandStyle } from '../store/useSetupStore'
 
 /** Labels shared by the Leva panel and the per-item actions. */
 export const MACBOOK_MODE_LABELS: Record<MacbookMode, string> = {
@@ -26,4 +26,18 @@ export const CHAIR_LABELS: Record<ChairModel, string> = {
 /** Leva wants { label: value }. */
 export function levaOptions<T extends string>(labels: Record<T, string>): Record<string, T> {
   return Object.fromEntries(Object.entries(labels).map(([v, l]) => [l, v])) as Record<string, T>
+}
+
+/** Leg styles, label to value (Leva order). */
+export const LEG_STYLE_OPTIONS: Record<string, LegStyle> = {
+  "Tréteaux d'architecte": 'trestle',
+  'Pieds Trapèze / Cadre U': 'trapeze',
+  '4 Pieds cylindriques fins': 'cylinder',
+  'Motorisé colonnes fines': 'motor',
+  'Pieds épingle (hairpin)': 'hairpin',
+  'Pieds en X': 'xframe',
+  'Panneaux pleins (waterfall)': 'panel',
+  'Pieds luge (traîneau)': 'sled',
+  'Chevalet en A métal': 'aframe',
+  'Pieds compas (mid-century)': 'compass',
 }

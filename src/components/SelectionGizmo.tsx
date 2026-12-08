@@ -6,6 +6,7 @@ import { clampPlacement, speakerPairPoses, useSetupStore } from '../store/useSet
 import { PERIPHERALS } from '../data/catalog'
 import { gizmoState } from '../store/gizmoState'
 import { objectRegistry } from '../store/objectRegistry'
+import { bumpScene } from '../store/sceneRevision'
 
 const euler = new THREE.Euler()
 const box = new THREE.Box3()
@@ -99,6 +100,8 @@ export function SelectionGizmo() {
       obj.position.set(pose.x, 0, pose.z)
       obj.rotation.set(0, pose.rotY, 0)
     }
+    // shadows and reflections follow the drag
+    bumpScene()
   }
 
   const commit = () => {

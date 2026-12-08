@@ -5,7 +5,7 @@ import type { PeripheralId } from '../data/catalog'
 import { roomBounds } from '../utils/room'
 import { aimYaw, listenerPosition, speakerPreset } from '../utils/listening'
 import type { SpeakerPresetId } from '../utils/listening'
-import { OWNER_PRESET } from '../data/ownerPreset'
+import { OWNER_PRESET, SHIPPED_PRESETS, isShippedPreset } from '../data/ownerPreset'
 
 export type TopMaterialId = 'inox' | 'bamboo' | 'terrazzo' | 'fenix' | 'alu'
 export type LegStyle =
@@ -87,6 +87,8 @@ export interface SetupConfig {
   decorOn: boolean
   /** Two tall windows in the left wall. */
   windowsOn: boolean
+  /** Daylight, or evening: night sky outside, the arc lamp lit, moonlight through the windows. */
+  timeOfDay: TimeOfDay
   // rendering
   envIntensity: number
   sunIntensity: number
@@ -96,6 +98,11 @@ export interface SetupConfig {
   showGrid: boolean
   showDimensions: boolean
 }
+
+export type TimeOfDay = 'day' | 'night'
+
+/** Parts of the desk itself that open their settings on click. */
+export type DeskPart = 'plate' | 'legs'
 
 export interface Placement {
   x: number
@@ -155,6 +162,7 @@ export const DEFAULT_CONFIG: SetupConfig = {
   wallGap: 0.45,
   decorOn: true,
   windowsOn: true,
+  timeOfDay: 'day',
   envIntensity: 0.55,
   sunIntensity: 1.6,
   realtimeReflections: true,
@@ -307,16 +315,18 @@ const PRESETS_KEY = 'desk-configurator:presets'
 function readPresets(): SavedPreset[] {
   try {
     const raw = localStorage.getItem(PRESETS_KEY)
-    // first visit: start the list with the owner's setup
-    if (raw === null) return [OWNER_PRESET]
-    return JSON.parse(raw) as SavedPreset[]
+    // stored copies of the page's presets are dropped: the code holds their current version
+    const own = raw ? (JSON.parse(raw) as SavedPreset[]).filter((p) => !isShippedPreset(p)) : []
+    // the page's own presets are always listed (after the visitor's), unless one of theirs has the same name
+    return [...own, ...SHIPPED_PRESETS.filter((p) => !own.some((o) => o.name === p.name))]
   } catch {
     return []
   }
 }
 
 function writePresets(presets: SavedPreset[]) {
-  localStorage.setItem(PRESETS_KEY, JSON.stringify(presets))
+  // the page's own presets come from the code, so an update to them reaches every visitor
+  localStorage.setItem(PRESETS_KEY, JSON.stringify(presets.filter((p) => !isShippedPreset(p))))
 }
 
 /** Brings configs saved by older versions up to date. */
@@ -351,6 +361,7 @@ const COALESCE_MS = 700
 let lastRecord = { key: '', at: 0 }
 
 interface SetupState extends Snapshot {
+  focus: DeskPart | null
   selectedId: PeripheralId | null
   transformMode: TransformMode
   /** Bumped whenever config changes from outside Leva, so the panel re-syncs. */
@@ -367,6 +378,8 @@ interface SetupState extends Snapshot {
   applySpeakerPreset: (kind: SpeakerPresetId) => void
   aimSpeakers: () => void
   select: (id: PeripheralId | null) => void
+  /** Shows the desk top or leg settings in the selection panel. */
+  setFocus: (focus: DeskPart | null) => void
   setTransformMode: (mode: TransformMode) => void
   requestCamera: (view: CameraView) => void
   savePreset: (name: string) => void
@@ -399,6 +412,7 @@ export const useSetupStore = create<SetupState>()(
         config: DEFAULT_CONFIG,
         placements: DEFAULT_PLACEMENTS,
         selectedId: null,
+        focus: null,
         transformMode: 'translate',
         syncNonce: 0,
         cameraRequest: { view: 'architect', nonce: 0 },
@@ -473,7 +487,8 @@ export const useSetupStore = create<SetupState>()(
           commit('speakers:aim', { placements }, {}, true)
         },
 
-        select: (id) => set({ selectedId: id }),
+        select: (id) => set({ selectedId: id, focus: null }),
+        setFocus: (focus) => set({ focus, selectedId: null }),
         setTransformMode: (mode) => set({ transformMode: mode }),
         requestCamera: (view) => set((s) => ({ cameraRequest: { view, nonce: s.cameraRequest.nonce + 1 } })),
 
@@ -549,3 +564,6 @@ export const useSetupStore = create<SetupState>()(
 if (import.meta.env.DEV) {
   ;(window as unknown as { __setup: typeof useSetupStore }).__setup = useSetupStore
 }
+
+/** True in the night mode. */
+export const useNight = () => useSetupStore((s) => s.config.timeOfDay === 'night')

@@ -5,7 +5,7 @@ import type { SetupConfig } from '../store/useSetupStore'
 import { TOP_MATERIAL_OPTIONS } from '../materials/deskMaterials'
 import { LEG_MATERIAL_OPTIONS } from '../materials/legMaterials'
 import { PERIPHERALS, PERIPHERAL_IDS } from '../data/catalog'
-import { CHAIR_LABELS, MACBOOK_MODE_LABELS, SPEAKER_STAND_LABELS, levaOptions } from '../data/options'
+import { CHAIR_LABELS, LEG_STYLE_OPTIONS, MACBOOK_MODE_LABELS, SPEAKER_STAND_LABELS, levaOptions } from '../data/options'
 import { alignXeneon, dockUnderScreen, showXeneon } from '../store/actions'
 import { leanAllHue, setAllHueOn } from '../store/hue'
 
@@ -42,18 +42,6 @@ function useResync(set: LevaSet, keys: (keyof SetupConfig)[]) {
 
 type Getter = (path: string) => unknown
 
-const LEG_STYLE_OPTIONS: Record<string, SetupConfig['legStyle']> = {
-  "Tréteaux d'architecte": 'trestle',
-  'Pieds Trapèze / Cadre U': 'trapeze',
-  '4 Pieds cylindriques fins': 'cylinder',
-  'Motorisé colonnes fines': 'motor',
-  'Pieds épingle (hairpin)': 'hairpin',
-  'Pieds en X': 'xframe',
-  'Panneaux pleins (waterfall)': 'panel',
-  'Pieds luge (traîneau)': 'sled',
-  'Chevalet en A métal': 'aframe',
-  'Pieds compas (mid-century)': 'compass',
-}
 
 const PLATE_KEYS: (keyof SetupConfig)[] = ['width', 'depth', 'thickness', 'height', 'topMaterial']
 const LEG_KEYS: (keyof SetupConfig)[] = ['legStyle', 'legInset', 'legMaterial']
@@ -78,6 +66,7 @@ const ROOM_KEYS: (keyof SetupConfig)[] = [
   'floorType',
   'decorOn',
   'windowsOn',
+  'timeOfDay',
 ]
 const RENDER_KEYS: (keyof SetupConfig)[] = [
   'envIntensity',
@@ -266,6 +255,7 @@ export function Controls() {
       deskOffsetX: bound('deskOffsetX', { label: 'Bureau gauche/droite (m)', min: -3, max: 3, step: 0.01 }),
       wallGap: bound('wallGap', { label: 'Distance au mur (m)', min: 0.05, max: 1.5, step: 0.01 }),
       floorType: bound('floorType', { label: 'Sol', options: { 'Parquet chêne': 'parquet', 'Béton ciré': 'concrete' } }),
+      timeOfDay: bound('timeOfDay', { label: 'Moment', options: { Jour: 'day', Nuit: 'night' } }),
       windowsOn: bound('windowsOn', { label: 'Fenêtres (mur gauche)' }),
       decorOn: bound('decorOn', { label: 'Mobilier et plantes' }),
     }),

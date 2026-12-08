@@ -1,8 +1,9 @@
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { Bloom, EffectComposer, N8AO, ToneMapping } from '@react-three/postprocessing'
 import { ToneMappingMode } from 'postprocessing'
 import { useShallow } from 'zustand/react/shallow'
 import { useSetupStore } from '../store/useSetupStore'
+import { SelectionOutline } from './SelectionOutline'
 
 /**
  * Ambient occlusion, bloom on emissive screens / Hue bars, then ACES Filmic.
@@ -33,12 +34,16 @@ export function PostFX() {
       ao: s.config.ambientOcclusion,
     })),
   )
+  // on retina screens the image is already supersampled: MSAA would quadruple a 4x buffer for little gain
+  const dpr = useThree((st) => st.viewport.dpr)
   if (!postFX) return null
   return (
     <>
       <AutoClearScope />
-      <EffectComposer multisampling={4}>
+      {/* autoClear off: required by Outline; AutoClearScope already handles the renderer's clears */}
+      <EffectComposer multisampling={dpr >= 1.5 ? 0 : 4} autoClear={false}>
         <N8AO enabled={ao} aoRadius={0.12} distanceFalloff={0.5} intensity={1.6} quality="medium" halfRes />
+        <SelectionOutline />
         <Bloom luminanceThreshold={1} luminanceSmoothing={0.25} intensity={0.5} mipmapBlur />
         <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       </EffectComposer>

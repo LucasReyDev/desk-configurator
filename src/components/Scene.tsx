@@ -11,8 +11,20 @@ import { CameraRig } from './CameraRig'
 import { PostFX } from './PostFX'
 import { SelectionGizmo } from './SelectionGizmo'
 import { gizmoState } from '../store/gizmoState'
+import { RenderOnChange } from './RenderOnChange'
 
-const BACKGROUND = '#cdc8bf'
+const BACKGROUND = { day: '#cdc8bf', night: '#14161d' }
+
+/** Background and fog behind the room, darker at night. */
+function Atmosphere() {
+  const color = BACKGROUND[useSetupStore((st) => st.config.timeOfDay)]
+  return (
+    <>
+      <color attach="background" args={[color]} />
+      <fog attach="fog" args={[color, 6, 16]} />
+    </>
+  )
+}
 
 function onPointerMissed() {
   // the click that ends a gizmo drag lands on no selectable mesh: keep the selection
@@ -27,12 +39,14 @@ export function Scene() {
       // blurs with shadow.radius, which is what the key light uses
       shadows={{ enabled: true, type: THREE.PCFShadowMap }}
       dpr={[1, 2]}
+      // nothing animates on its own: render only when something changes (see RenderOnChange)
+      frameloop="demand"
       camera={{ fov: 40, near: 0.03, far: 60, position: [1.7, 1.6, 1.8] }}
       gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1 }}
       onPointerMissed={onPointerMissed}
     >
-      <color attach="background" args={[BACKGROUND]} />
-      <fog attach="fog" args={[BACKGROUND, 6, 16]} />
+      <Atmosphere />
+      <RenderOnChange />
       <Lighting />
       <Room />
       <Decor />

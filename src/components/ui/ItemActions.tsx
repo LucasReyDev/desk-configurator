@@ -8,6 +8,10 @@ import { alignXeneon, dockUnderScreen, showXeneon } from '../../store/actions'
 import { setAllHueOn, setHueBar } from '../../store/hue'
 import type { HueId } from '../../store/useSetupStore'
 import { cm } from '../../utils/format'
+import { TOP_MATERIAL_OPTIONS } from '../../materials/deskMaterials'
+import { LEG_MATERIAL_OPTIONS } from '../../materials/legMaterials'
+import { LEG_STYLE_OPTIONS } from '../../data/options'
+import type { DeskPart } from '../../store/useSetupStore'
 
 const apply = (patch: Partial<SetupConfig>) => useSetupStore.getState().applyConfig(patch)
 
@@ -292,6 +296,80 @@ export function ItemActions({ id }: { id: PeripheralId }) {
       <div className="actions__footer">
         <button onClick={hide}>Masquer</button>
       </div>
+    </div>
+  )
+}
+
+/** Leva-style label to value maps, flipped for the Select control. */
+const flip = <V extends string>(o: Record<string, V>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [v, k])) as Record<V, string>
+const TOP_LABELS = flip(TOP_MATERIAL_OPTIONS)
+const LEG_MATERIAL_LABELS = flip(LEG_MATERIAL_OPTIONS)
+const LEG_STYLE_LABELS = flip(LEG_STYLE_OPTIONS)
+
+const FORMATS: Record<string, [number, number]> = { '150x75': [1.5, 0.75], '160x80': [1.6, 0.8], '180x80': [1.8, 0.8] }
+
+function PlateActions() {
+  const c = useConfig(['width', 'depth', 'height', 'thickness', 'topMaterial'])
+  const format = Object.keys(FORMATS).find((k) => FORMATS[k][0] === c.width && FORMATS[k][1] === c.depth) ?? ''
+  return (
+    <>
+      <Row label="Format">
+        <Segmented
+          value={format}
+          options={Object.fromEntries(Object.keys(FORMATS).map((k) => [k, k]))}
+          onChange={(k) => apply({ width: FORMATS[k][0], depth: FORMATS[k][1] })}
+        />
+      </Row>
+      <Row label="Largeur">
+        <Slider value={c.width} min={1.4} max={2} step={0.01} format={cm} onChange={(v) => apply({ width: v })} />
+      </Row>
+      <Row label="Profondeur">
+        <Slider value={c.depth} min={0.7} max={0.9} step={0.01} format={cm} onChange={(v) => apply({ depth: v })} />
+      </Row>
+      <Row label="Hauteur">
+        <Slider value={c.height} min={0.7} max={1.15} step={0.005} format={cm} onChange={(v) => apply({ height: v })} />
+      </Row>
+      <Row label="Épaisseur">
+        <Slider value={c.thickness} min={0.012} max={0.03} step={0.001} format={cm} onChange={(v) => apply({ thickness: v })} />
+      </Row>
+      <Row label="Matériau">
+        <Select value={c.topMaterial} options={TOP_LABELS} onChange={(v) => apply({ topMaterial: v })} />
+      </Row>
+    </>
+  )
+}
+
+function LegActions() {
+  const c = useConfig(['legStyle', 'legMaterial', 'legInset'])
+  return (
+    <>
+      <Row label="Style">
+        <Select value={c.legStyle} options={LEG_STYLE_LABELS} onChange={(v) => apply({ legStyle: v })} />
+      </Row>
+      <Row label="Matériau">
+        <Select value={c.legMaterial} options={LEG_MATERIAL_LABELS} onChange={(v) => apply({ legMaterial: v })} />
+      </Row>
+      <Row label="Retrait bords">
+        <Slider value={c.legInset} min={0.05} max={0.35} step={0.005} format={cm} onChange={(v) => apply({ legInset: v })} />
+      </Row>
+    </>
+  )
+}
+
+/** Settings of the desk top or legs, opened by clicking them. */
+export function DeskPartPanel({ part }: { part: DeskPart }) {
+  const close = () => useSetupStore.getState().setFocus(null)
+  return (
+    <div className="panel selection">
+      <div className="selection__actions">
+        <div className="selection__name" style={{ flex: 1 }}>
+          {part === 'plate' ? 'Plateau' : 'Piètement'}
+        </div>
+        <button onClick={close}>
+          <kbd>Esc</kbd>
+        </button>
+      </div>
+      <div className="actions">{part === 'plate' ? <PlateActions /> : <LegActions />}</div>
     </div>
   )
 }

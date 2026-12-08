@@ -2,7 +2,7 @@ import type { SavedPreset } from '../store/useSetupStore'
 
 /**
  * The owner's own setup ("Setup v2", saved in the app), shipped with the
- * demo: the first visit opens on it and it is listed under Presets.
+ * demo: the first visit opens on it.
  */
 export const OWNER_PRESET = {
   "name": "Setup v2",
@@ -64,7 +64,8 @@ export const OWNER_PRESET = {
     "postFX": true,
     "ambientOcclusion": true,
     "showGrid": false,
-    "showDimensions": false
+    "showDimensions": false,
+    "timeOfDay": "night"
   },
   "placements": {
     "monitor": {
@@ -171,3 +172,178 @@ export const OWNER_PRESET = {
     }
   }
 } as unknown as SavedPreset
+
+/** The owner's second saved layout ("Current"). */
+const CURRENT_PRESET = {
+  "name": "Current",
+  "savedAt": 1796739414196,
+  "config": {
+    "width": 1.5,
+    "depth": 0.75,
+    "thickness": 0.019,
+    "height": 0.74,
+    "topMaterial": "inox",
+    "legStyle": "trestle",
+    "legInset": 0.15,
+    "legMaterial": "walnut",
+    "monitorMount": "feet",
+    "armHeight": 0.12,
+    "screenBrightness": 2.2,
+    "macbookMode": "stand",
+    "dockOrientation": "flat",
+    "phoneScreenOn": true,
+    "chairModel": "freedom",
+    "speakersOn": true,
+    "speakerAutoHeight": false,
+    "speakerStandHeight": 0.74,
+    "speakerStandStyle": "twin",
+    "speakerMirror": true,
+    "speakerAutoAim": true,
+    "hueOn": true,
+    "hueColor": "#ff7b3a",
+    "hueIntensity": 1,
+    "hueBars": {
+      "hue1": {
+        "on": true,
+        "lean": "wall"
+      },
+      "hue2": {
+        "on": true,
+        "lean": "wall"
+      },
+      "hue3": {
+        "on": true,
+        "lean": "wall"
+      },
+      "hue4": {
+        "on": true,
+        "lean": "wall"
+      }
+    },
+    "roomWidth": 3.6,
+    "roomDepth": 3.4,
+    "roomHeight": 2.6,
+    "deskOffsetX": 0,
+    "floorType": "parquet",
+    "wallGap": 0.05,
+    "decorOn": true,
+    "windowsOn": true,
+    "envIntensity": 0.55,
+    "sunIntensity": 1.6,
+    "realtimeReflections": true,
+    "postFX": true,
+    "ambientOcclusion": true,
+    "showGrid": false,
+    "showDimensions": false
+  },
+  "placements": {
+    "monitor": {
+      "x": 0,
+      "z": -0.2,
+      "rotY": 0,
+      "visible": true
+    },
+    "macbook": {
+      "x": 0.5537,
+      "z": 0.0059,
+      "rotY": -0.5373,
+      "visible": true
+    },
+    "urx44": {
+      "x": -0.5543,
+      "z": -0.0679,
+      "rotY": 0.0755,
+      "visible": true
+    },
+    "streamdeck": {
+      "x": -0.3431,
+      "z": -0.1144,
+      "rotY": 0.0327,
+      "visible": true
+    },
+    "keyboard": {
+      "x": 0,
+      "z": 0.2,
+      "rotY": 0,
+      "visible": true
+    },
+    "mouse": {
+      "x": 0.27,
+      "z": 0.22,
+      "rotY": -0.08,
+      "visible": true
+    },
+    "dock": {
+      "x": 0.2834,
+      "z": -0.212,
+      "rotY": 0,
+      "visible": true
+    },
+    "iphone": {
+      "x": 0.6768,
+      "z": 0.2552,
+      "rotY": -0.2,
+      "visible": true
+    },
+    "xeneon1": {
+      "x": -0.19,
+      "z": -0.06,
+      "rotY": 0,
+      "visible": false
+    },
+    "xeneon2": {
+      "x": 0.19,
+      "z": -0.06,
+      "rotY": 0,
+      "visible": false
+    },
+    "hue1": {
+      "x": -0.48,
+      "z": -0.35,
+      "rotY": 0,
+      "visible": true
+    },
+    "hue2": {
+      "x": -0.16,
+      "z": -0.35,
+      "rotY": 0,
+      "visible": true
+    },
+    "hue3": {
+      "x": 0.16,
+      "z": -0.35,
+      "rotY": 0,
+      "visible": true
+    },
+    "hue4": {
+      "x": 0.48,
+      "z": -0.35,
+      "rotY": 0,
+      "visible": true
+    },
+    "speakerL": {
+      "x": -0.9282,
+      "z": -0.1398,
+      "rotY": 0.8627,
+      "visible": true
+    },
+    "speakerR": {
+      "x": 0.9282,
+      "z": -0.1398,
+      "rotY": -0.8627,
+      "visible": true
+    },
+    "chair": {
+      "x": 0,
+      "z": 0.7,
+      "rotY": 3.1416,
+      "visible": true
+    }
+  }
+} as unknown as SavedPreset
+
+/** Presets shipped with the page: listed for every visitor, next to their own. */
+export const SHIPPED_PRESETS: SavedPreset[] = [OWNER_PRESET, CURRENT_PRESET]
+
+/** True for a preset that ships with the page (unchanged): never stored, never deletable. */
+export const isShippedPreset = (p: SavedPreset) => SHIPPED_PRESETS.some((s) => s.name === p.name && s.savedAt === p.savedAt)

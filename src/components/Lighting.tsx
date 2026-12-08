@@ -10,11 +10,12 @@ RectAreaLightUniformsLib.init()
 
 /** Studio lighting: apartment HDR plus one soft shadow-casting key light. */
 export function Lighting() {
-  const { envIntensity, sunIntensity, height } = useSetupStore(
+  const { envIntensity, sunIntensity, height, night } = useSetupStore(
     useShallow((s) => ({
       envIntensity: s.config.envIntensity,
       sunIntensity: s.config.sunIntensity,
       height: s.config.height,
+      night: s.config.timeOfDay === 'night',
     })),
   )
   const key = useRef<THREE.DirectionalLight>(null)
@@ -27,14 +28,16 @@ export function Lighting() {
   return (
     <>
       <Suspense fallback={null}>
-        <Environment preset="apartment" environmentIntensity={envIntensity} />
+        {/* at night the HDR fill drops: the room is lit by the lamp, the screens and the Hue bars */}
+        <Environment preset="apartment" environmentIntensity={envIntensity * (night ? 0.12 : 1)} />
       </Suspense>
       <object3D ref={target} position={[0, height, 0]} />
       <directionalLight
         ref={key}
-        position={[-1.8, 3.2, 2.4]}
-        intensity={sunIntensity}
-        color="#fff4e6"
+        // by night the key becomes a faint, cool moonlight from the window side
+        position={night ? [-2.8, 2.6, 0.4] : [-1.8, 3.2, 2.4]}
+        intensity={night ? sunIntensity * 0.3 : sunIntensity}
+        color={night ? '#9fb3ff' : '#fff4e6'}
         castShadow
         shadow-mapSize={[4096, 4096]}
         shadow-bias={-0.0002}
@@ -48,7 +51,11 @@ export function Lighting() {
         shadow-camera-far={8}
       />
       {/* faint cool fill from the camera side */}
-      <hemisphereLight args={['#dfe7ff', '#3a2e24', 0.15]} />
+      <hemisphereLight
+        color={night ? '#3a4766' : '#dfe7ff'}
+        groundColor={night ? '#140f0b' : '#3a2e24'}
+        intensity={night ? 0.1 : 0.15}
+      />
     </>
   )
 }

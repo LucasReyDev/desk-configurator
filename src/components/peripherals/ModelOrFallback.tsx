@@ -2,6 +2,7 @@ import { Component, Suspense, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import * as THREE from 'three'
 import { useGLTF } from '@react-three/drei'
+import { bumpScene } from '../../store/sceneRevision'
 
 /**
  * Optional .glb override: if /public/models/<name>.glb exists, it replaces the
@@ -95,7 +96,11 @@ function FittedGlb({
     // customize is keyed by variant: callers pass a fresh closure every render
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scene, size.w, size.d, size.h, rx, ry, rz, anchor, variant])
-  useEffect(() => () => built.cleanup?.(), [built])
+  useEffect(() => {
+    // a model swapped in (or rebuilt): shadows and reflections must pick it up
+    bumpScene()
+    return () => built.cleanup?.()
+  }, [built])
   return <primitive object={built.object} />
 }
 
