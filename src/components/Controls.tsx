@@ -6,7 +6,7 @@ import { TOP_MATERIAL_OPTIONS } from '../materials/deskMaterials'
 import { LEG_MATERIAL_OPTIONS } from '../materials/legMaterials'
 import { PERIPHERALS, PERIPHERAL_IDS } from '../data/catalog'
 import { CHAIR_LABELS, MACBOOK_MODE_LABELS, SPEAKER_STAND_LABELS, levaOptions } from '../data/options'
-import { dockUnderScreen } from '../store/actions'
+import { alignXeneon, dockUnderScreen, showXeneon } from '../store/actions'
 import { leanAllHue, setAllHueOn } from '../store/hue'
 
 type LevaSet = (values: Record<string, unknown>) => void
@@ -160,6 +160,18 @@ export function Controls() {
     { order: 3, collapsed: true },
   )
   useResync(setDevices as LevaSet, DEVICE_KEYS)
+
+  useControls(
+    'Corsair Xeneon Edge',
+    () => ({
+      count: buttonGroup({
+        label: 'Écrans',
+        opts: { Aucun: () => showXeneon(0), '1 écran': () => showXeneon(1), '2 écrans': () => showXeneon(2) },
+      }),
+      'Aligner sous le LG': button(alignXeneon),
+    }),
+    { order: 2.5, collapsed: true },
+  )
 
   const [, setChair] = useControls(
     'Chaise',

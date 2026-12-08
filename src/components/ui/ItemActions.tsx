@@ -4,7 +4,7 @@ import { useSetupStore } from '../../store/useSetupStore'
 import type { SetupConfig } from '../../store/useSetupStore'
 import type { PeripheralId } from '../../data/catalog'
 import { CHAIR_LABELS, MACBOOK_MODE_LABELS, SPEAKER_STAND_LABELS } from '../../data/options'
-import { dockUnderScreen } from '../../store/actions'
+import { alignXeneon, dockUnderScreen, showXeneon } from '../../store/actions'
 import { setAllHueOn, setHueBar } from '../../store/hue'
 import type { HueId } from '../../store/useSetupStore'
 import { cm } from '../../utils/format'
@@ -224,6 +224,20 @@ function HueActions({ id }: { id: PeripheralId }) {
   )
 }
 
+function XeneonActions() {
+  const count = useSetupStore((s) => (s.placements.xeneon1.visible ? 1 : 0) + (s.placements.xeneon2.visible ? 1 : 0))
+  return (
+    <Row label="Écrans">
+      <Segmented
+        value={String(count) as '1' | '2'}
+        options={{ '1': '1 écran', '2': '2 écrans' }}
+        onChange={(v) => showXeneon(v === '2' ? 2 : 1)}
+      />
+      <button onClick={alignXeneon}>Aligner sous le LG</button>
+    </Row>
+  )
+}
+
 function PhoneActions() {
   const c = useConfig(['phoneScreenOn'])
   return (
@@ -257,6 +271,8 @@ const ACTIONS: Partial<Record<PeripheralId, (props: { id: PeripheralId }) => Rea
   hue3: HueActions,
   hue4: HueActions,
   iphone: PhoneActions,
+  xeneon1: XeneonActions,
+  xeneon2: XeneonActions,
   chair: ChairActions,
 }
 

@@ -167,6 +167,25 @@ const p = (x: number, z: number, rotY = 0): Placement => ({ x, z, rotY, visible:
 
 const DEFAULT_SPEAKERS = speakerPreset('triangle', DEFAULT_CONFIG)
 
+/** Xeneon Edge center, in the LG's frame: just ahead of the tips of its feet. */
+const XENEON_AHEAD = 0.14
+const XENEON_GAP = 0.008
+
+/** One or two Xeneon Edge screens centered under the LG, side by side, turned like it. */
+export function xeneonSlots(monitor: Pick<Placement, 'x' | 'z' | 'rotY'>, count: 1 | 2) {
+  const half = PERIPHERALS.xeneon1.size.w / 2 + XENEON_GAP / 2
+  const offsets = count === 1 ? [0] : [-half, half]
+  const cos = Math.cos(monitor.rotY)
+  const sin = Math.sin(monitor.rotY)
+  return offsets.map((lx) => ({
+    x: monitor.x + cos * lx + sin * XENEON_AHEAD,
+    z: monitor.z - sin * lx + cos * XENEON_AHEAD,
+    rotY: monitor.rotY,
+  }))
+}
+
+const DEFAULT_XENEON = xeneonSlots({ x: 0, z: -0.2, rotY: 0 }, 2)
+
 export const DEFAULT_PLACEMENTS: Placements = {
   monitor: p(0, -0.2),
   macbook: p(0.6, -0.1, -0.45),
@@ -176,6 +195,9 @@ export const DEFAULT_PLACEMENTS: Placements = {
   mouse: p(0.27, 0.22, -0.08),
   dock: p(-0.72, -0.3),
   iphone: p(0.47, 0.27, -0.2),
+  // optional screens, shown from the panel or the item actions
+  xeneon1: { ...DEFAULT_XENEON[0], visible: false },
+  xeneon2: { ...DEFAULT_XENEON[1], visible: false },
   // four Hue Play bars lying behind the panel, aimed at the wall
   hue1: p(-0.48, -0.365),
   hue2: p(-0.16, -0.365),

@@ -13,6 +13,7 @@ import { Mouse } from './Mouse'
 import { Dock } from './Dock'
 import { Phone } from './Phone'
 import { Chair } from './Chair'
+import { Xeneon } from './Xeneon'
 import { Speaker } from './Speakers'
 import { HueBar, HueWallBounce } from './HueBar'
 
@@ -54,6 +55,12 @@ export function Peripherals() {
         </Movable>
         <Movable id="iphone">
           <Phone />
+        </Movable>
+        <Movable id="xeneon1">
+          <Xeneon index={0} />
+        </Movable>
+        <Movable id="xeneon2">
+          <Xeneon index={1} />
         </Movable>
         {HUE_IDS.map((id) => (
           <Movable key={id} id={id}>

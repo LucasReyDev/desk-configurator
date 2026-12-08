@@ -532,6 +532,105 @@ export function smallDisplay(key: 'strip' | 'lcd'): THREE.Texture {
   return set.map as THREE.Texture
 }
 
+/** iCUE-style widget dashboard for the Corsair Xeneon Edge (2560 x 720 panel, drawn at half size). */
+export function xeneonDashboard(index: number): THREE.Texture {
+  const set = cached(`xeneon-${index}`, () => {
+    const W = 1280
+    const H = 360
+    const { canvas, ctx } = createCanvas(W, H)
+    const bg = ctx.createLinearGradient(0, 0, W, H)
+    bg.addColorStop(0, '#0b0d14')
+    bg.addColorStop(1, '#141a28')
+    ctx.fillStyle = bg
+    ctx.fillRect(0, 0, W, H)
+    const card = (x: number, y: number, w: number, h: number) => {
+      ctx.fillStyle = 'rgba(255,255,255,0.06)'
+      ctx.beginPath()
+      ctx.roundRect(x, y, w, h, 18)
+      ctx.fill()
+    }
+    const label = (text: string, x: number, y: number, size: number, color = 'rgba(255,255,255,0.9)') => {
+      ctx.fillStyle = color
+      ctx.font = `600 ${size}px -apple-system, Helvetica, sans-serif`
+      ctx.fillText(text, x, y)
+    }
+    const gauge = (cx: number, cy: number, r: number, value: number, color: string, text: string, name: string) => {
+      ctx.lineWidth = 14
+      ctx.lineCap = 'round'
+      ctx.strokeStyle = 'rgba(255,255,255,0.1)'
+      ctx.beginPath()
+      ctx.arc(cx, cy, r, Math.PI * 0.75, Math.PI * 2.25)
+      ctx.stroke()
+      ctx.strokeStyle = color
+      ctx.beginPath()
+      ctx.arc(cx, cy, r, Math.PI * 0.75, Math.PI * (0.75 + 1.5 * value))
+      ctx.stroke()
+      ctx.textAlign = 'center'
+      label(text, cx, cy + 12, 34)
+      label(name, cx, cy + r + 16, 20, 'rgba(255,255,255,0.55)')
+      ctx.textAlign = 'left'
+    }
+    const pad = 22
+    if (index === 0) {
+      // system monitor: clock, CPU / GPU gauges, network graph
+      card(pad, pad, 300, H - 2 * pad)
+      label('14:32', pad + 34, 150, 84)
+      label('Mardi 8 décembre', pad + 36, 200, 24, 'rgba(255,255,255,0.6)')
+      label('Paris  6°', pad + 36, 290, 26, 'rgba(255,255,255,0.75)')
+      card(340, pad, 520, H - 2 * pad)
+      gauge(470, 170, 82, 0.42, '#f5c242', '42°', 'CPU')
+      gauge(730, 170, 82, 0.63, '#ff6b4a', '63°', 'GPU')
+      card(880, pad, W - 880 - pad, H - 2 * pad)
+      label('Réseau', 905, 70, 24, 'rgba(255,255,255,0.6)')
+      ctx.strokeStyle = '#4fd1ff'
+      ctx.lineWidth = 4
+      ctx.beginPath()
+      for (let i = 0; i <= 30; i++) {
+        const x = 905 + i * 11.5
+        const y = 250 - 70 * (0.5 + 0.5 * Math.sin(i * 0.7) * Math.cos(i * 0.23))
+        if (i === 0) ctx.moveTo(x, y)
+        else ctx.lineTo(x, y)
+      }
+      ctx.stroke()
+      label('312 Mb/s', 905, 310, 30)
+    } else {
+      // media and audio: now playing, volume sliders
+      card(pad, pad, 560, H - 2 * pad)
+      const art = ctx.createLinearGradient(50, 50, 260, 260)
+      art.addColorStop(0, '#ff5f6d')
+      art.addColorStop(1, '#5b2a86')
+      ctx.fillStyle = art
+      ctx.beginPath()
+      ctx.roundRect(50, 50, 240, 240, 16)
+      ctx.fill()
+      label('En lecture', 320, 90, 22, 'rgba(255,255,255,0.55)')
+      label('Midnight City', 320, 140, 36)
+      label('M83', 320, 182, 26, 'rgba(255,255,255,0.7)')
+      ctx.fillStyle = 'rgba(255,255,255,0.15)'
+      ctx.fillRect(320, 240, 230, 6)
+      ctx.fillStyle = '#ffffff'
+      ctx.fillRect(320, 240, 140, 6)
+      card(600, pad, W - 600 - pad, H - 2 * pad)
+      const mixes: [string, number, string][] = [
+        ['Système', 0.72, '#4fd1ff'],
+        ['Musique', 0.55, '#9b7bff'],
+        ['Discord', 0.38, '#5865f2'],
+        ['Micro', 0.8, '#43e97b'],
+      ]
+      mixes.forEach(([name, v, color], i) => {
+        const y = 85 + i * 70
+        label(name, 630, y + 8, 24, 'rgba(255,255,255,0.75)')
+        ctx.fillStyle = 'rgba(255,255,255,0.12)'
+        ctx.fillRect(790, y - 6, 420, 12)
+        ctx.fillStyle = color
+        ctx.fillRect(790, y - 6, 420 * v, 12)
+      })
+    }
+    return { map: toTexture(canvas, true), tile: [1, 1] }
+  })
+  return set.map as THREE.Texture
+}
+
 /** Returns a clone that shares the image but has its own repeat/rotation. */
 export function variant(tex: THREE.Texture | undefined, repeatX: number, repeatY: number, rotation = 0) {
   if (!tex) return undefined

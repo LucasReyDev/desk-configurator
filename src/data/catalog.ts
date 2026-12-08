@@ -11,6 +11,8 @@ export type PeripheralId =
   | 'mouse'
   | 'dock'
   | 'iphone'
+  | 'xeneon1'
+  | 'xeneon2'
   | 'hue1'
   | 'hue2'
   | 'hue3'
@@ -41,6 +43,19 @@ const hue = (n: 1 | 2 | 3 | 4): PeripheralSpec => ({
   // resting on one bottom facet: 44 mm face tipped about 15 deg
   size: { w: 0.253, d: 0.046, h: 0.04 },
   footprint: { hx: 0.127, hz: 0.025 },
+  listed: true,
+})
+
+/**
+ * Corsair Xeneon Edge 14.5" touchscreen: 372 x 120 x 22 mm (Corsair), on its
+ * magnetic stand, leaning back. The footprint includes the stand.
+ */
+const xeneon = (n: 1 | 2): PeripheralSpec => ({
+  id: `xeneon${n}` as PeripheralId,
+  label: `Corsair Xeneon Edge ${n}`,
+  surface: 'plate',
+  size: { w: 0.372, d: 0.095, h: 0.12 },
+  footprint: { hx: 0.186, hz: 0.048 },
   listed: true,
 })
 
@@ -124,6 +139,8 @@ export const PERIPHERALS: Record<PeripheralId, PeripheralSpec> = {
     footprint: { hx: 0.036, hz: 0.074 },
     listed: true,
   },
+  xeneon1: xeneon(1),
+  xeneon2: xeneon(2),
   hue1: hue(1),
   hue2: hue(2),
   hue3: hue(3),
