@@ -92,8 +92,8 @@ export const PERIPHERALS: Record<PeripheralId, PeripheralSpec> = {
     id: 'urx44',
     label: 'Yamaha URX44',
     surface: 'plate',
-    size: { w: 0.246, d: 0.153, h: 0.078 },
-    footprint: { hx: 0.123, hz: 0.0765 },
+    size: { w: 0.245, d: 0.182, h: 0.078 },
+    footprint: { hx: 0.1225, hz: 0.091 },
     listed: true,
   },
   streamdeck: {

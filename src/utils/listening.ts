@@ -17,7 +17,7 @@ export function listenerPosition(c: Pick<SetupConfig, 'height' | 'depth'>): Poin
 }
 
 /** Tweeter center, measured from the bottom of the cabinet. */
-export const TWEETER_HEIGHT = SPEAKER_SIZE.h / 2
+export const TWEETER_HEIGHT = SPEAKER_SIZE.h * 0.479
 
 /** Stand height: automatic puts the tweeter at ear height. */
 export function speakerStandHeight(

@@ -58,7 +58,7 @@ function build() {
     }),
     // flax sandwich cone: woven beige fibre look
     flax: new THREE.MeshPhysicalMaterial({
-      color: '#a68c5f',
+      color: '#c9bb98',
       metalness: 0,
       roughness: 0.8,
       bumpMap: variant(fine.bumpMap, 6, 6) ?? null,
