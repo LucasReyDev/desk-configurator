@@ -49,16 +49,19 @@ function KallaxUnit({ height, material }: { height: number; material: THREE.Mate
 }
 
 /**
- * A Kallax under each end of the plate, flush with its back edge: half of
- * the unit carries the plate, the other half sticks out as a speaker shelf.
+ * A Kallax under each end of the plate, turned so its 77 cm run front to back
+ * (flush with the back edge) and its cubes open sideways. The inset setting
+ * is how much of its 39 cm carries the plate; the rest sticks out as a
+ * speaker shelf.
  */
-export function KallaxLegs({ width, depth, underside }: LegProps) {
+export function KallaxLegs({ width, depth, underside, inset }: LegProps) {
   const material = useKallaxMaterial()
-  const z = -depth / 2 + KALLAX.d / 2
+  const under = Math.min(KALLAX.d - 0.05, Math.max(0.05, inset))
+  const z = -depth / 2 + KALLAX.w / 2
   return (
     <group>
       {[-1, 1].map((side) => (
-        <group key={side} position={[side * (width / 2), 0, z]}>
+        <group key={side} position={[side * (width / 2 - under + KALLAX.d / 2), 0, z]} rotation={[0, (side * Math.PI) / 2, 0]}>
           <KallaxUnit height={underside} material={material} />
         </group>
       ))}
