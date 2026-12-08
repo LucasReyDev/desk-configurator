@@ -35,6 +35,8 @@ export interface HueBarState {
 }
 export type SpeakerStandStyle = 'twin' | 'pillar' | 'tripod' | 'plinth' | 'wire' | 'shelf'
 export type ChairModel = 'embody' | 'freedom' | 'aeron' | 'gesture' | 'eames'
+export type KeyboardModel = 'k8' | 'node75White' | 'node75Gray'
+export type DeviceColor = 'black' | 'white'
 export type TransformMode = 'translate' | 'rotate'
 export type CameraView = 'architect' | 'seated' | 'top' | 'detail'
 
@@ -60,6 +62,8 @@ export interface SetupConfig {
   phoneScreenOn: boolean
   // chair (position lives in placements.chair)
   chairModel: ChairModel
+  keyboardModel: KeyboardModel
+  streamDeckColor: DeviceColor
   // speakers (positions live in placements.speakerL / speakerR)
   speakersOn: boolean
   speakerAutoHeight: boolean
@@ -140,6 +144,8 @@ export const DEFAULT_CONFIG: SetupConfig = {
   dockOrientation: 'upright',
   phoneScreenOn: false,
   chairModel: 'embody',
+  keyboardModel: 'k8',
+  streamDeckColor: 'black',
   speakersOn: true,
   speakerAutoHeight: true,
   speakerStandHeight: 0.85,

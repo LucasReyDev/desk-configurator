@@ -10,7 +10,7 @@ import type { HueId } from '../../store/useSetupStore'
 import { cm } from '../../utils/format'
 import { TOP_MATERIAL_OPTIONS } from '../../materials/deskMaterials'
 import { LEG_MATERIAL_OPTIONS } from '../../materials/legMaterials'
-import { LEG_STYLE_OPTIONS } from '../../data/options'
+import { DEVICE_COLOR_LABELS, KEYBOARD_LABELS, LEG_STYLE_OPTIONS } from '../../data/options'
 import type { DeskPart } from '../../store/useSetupStore'
 
 const apply = (patch: Partial<SetupConfig>) => useSetupStore.getState().applyConfig(patch)
@@ -264,6 +264,24 @@ function ChairActions() {
   )
 }
 
+function StreamDeckActions() {
+  const c = useConfig(['streamDeckColor'])
+  return (
+    <Row label="Couleur">
+      <Segmented value={c.streamDeckColor} options={DEVICE_COLOR_LABELS} onChange={(v) => apply({ streamDeckColor: v })} />
+    </Row>
+  )
+}
+
+function KeyboardActions() {
+  const c = useConfig(['keyboardModel'])
+  return (
+    <Row label="Modèle">
+      <Select value={c.keyboardModel} options={KEYBOARD_LABELS} onChange={(v) => apply({ keyboardModel: v })} />
+    </Row>
+  )
+}
+
 const ACTIONS: Partial<Record<PeripheralId, (props: { id: PeripheralId }) => ReactNode>> = {
   monitor: MonitorActions,
   macbook: MacbookActions,
@@ -278,6 +296,8 @@ const ACTIONS: Partial<Record<PeripheralId, (props: { id: PeripheralId }) => Rea
   xeneon1: XeneonActions,
   xeneon2: XeneonActions,
   chair: ChairActions,
+  keyboard: KeyboardActions,
+  streamdeck: StreamDeckActions,
 }
 
 /** Settings of the selected item, shown in the selection panel. */

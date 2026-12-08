@@ -193,6 +193,8 @@ const CURRENT_PRESET = {
     "dockOrientation": "flat",
     "phoneScreenOn": true,
     "chairModel": "freedom",
+    "keyboardModel": "node75White",
+    "streamDeckColor": "white",
     "speakersOn": true,
     "speakerAutoHeight": false,
     "speakerStandHeight": 0.74,
@@ -244,9 +246,9 @@ const CURRENT_PRESET = {
       "visible": true
     },
     "macbook": {
-      "x": 0.5537,
-      "z": 0.0059,
-      "rotY": -0.5373,
+      "x": 0.601,
+      "z": -0.0742,
+      "rotY": -0.45,
       "visible": true
     },
     "urx44": {

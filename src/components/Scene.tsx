@@ -12,6 +12,7 @@ import { PostFX } from './PostFX'
 import { SelectionGizmo } from './SelectionGizmo'
 import { gizmoState } from '../store/gizmoState'
 import { RenderOnChange } from './RenderOnChange'
+import { LITE } from '../utils/quality'
 
 const BACKGROUND = { day: '#cdc8bf', night: '#14161d' }
 
@@ -38,11 +39,11 @@ export function Scene() {
       // PCFSoftShadowMap was folded into PCFShadowMap in three r18x: PCF now
       // blurs with shadow.radius, which is what the key light uses
       shadows={{ enabled: true, type: THREE.PCFShadowMap }}
-      dpr={[1, 2]}
+      dpr={LITE ? 1 : [1, 2]}
       // nothing animates on its own: render only when something changes (see RenderOnChange)
       frameloop="demand"
       camera={{ fov: 40, near: 0.03, far: 60, position: [1.7, 1.6, 1.8] }}
-      gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1 }}
+      gl={{ antialias: !LITE, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1 }}
       onPointerMissed={onPointerMissed}
     >
       <Atmosphere />

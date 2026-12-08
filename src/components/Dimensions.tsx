@@ -2,7 +2,7 @@ import { Html, Line } from '@react-three/drei'
 import { useShallow } from 'zustand/react/shallow'
 import { useSetupStore } from '../store/useSetupStore'
 import type { SetupConfig, Placement } from '../store/useSetupStore'
-import { PERIPHERALS } from '../data/catalog'
+import { PERIPHERALS, peripheralSpec } from '../data/catalog'
 import { listenerPosition, listeningTriangle, speakerStandHeight } from '../utils/listening'
 import { cm } from '../utils/format'
 
@@ -219,15 +219,16 @@ export function Dimensions() {
             selected.x,
             // floor items (speakers) stand on their stands, not on the plate
             (PERIPHERALS[selectedId].surface === 'floor' ? speakerStandHeight(config) : H) +
-              PERIPHERALS[selectedId].size.h +
+              peripheralSpec(selectedId, config).size.h +
               0.12,
             selected.z,
           ]}
           tone="dark"
         >
-          {`${PERIPHERALS[selectedId].label}: ${cm(PERIPHERALS[selectedId].size.w)} x ${cm(
-            PERIPHERALS[selectedId].size.d,
-          )} x ${cm(PERIPHERALS[selectedId].size.h)}`}
+          {(() => {
+            const spec = peripheralSpec(selectedId, config)
+            return `${spec.label}: ${cm(spec.size.w)} x ${cm(spec.size.d)} x ${cm(spec.size.h)}`
+          })()}
         </Label>
       )}
     </group>

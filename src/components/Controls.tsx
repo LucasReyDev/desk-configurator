@@ -5,7 +5,7 @@ import type { SetupConfig } from '../store/useSetupStore'
 import { TOP_MATERIAL_OPTIONS } from '../materials/deskMaterials'
 import { LEG_MATERIAL_OPTIONS } from '../materials/legMaterials'
 import { PERIPHERALS, PERIPHERAL_IDS } from '../data/catalog'
-import { CHAIR_LABELS, LEG_STYLE_OPTIONS, MACBOOK_MODE_LABELS, SPEAKER_STAND_LABELS, levaOptions } from '../data/options'
+import { CHAIR_LABELS, KEYBOARD_LABELS, LEG_STYLE_OPTIONS, MACBOOK_MODE_LABELS, SPEAKER_STAND_LABELS, levaOptions } from '../data/options'
 import { alignXeneon, dockUnderScreen, showXeneon } from '../store/actions'
 import { leanAllHue, setAllHueOn } from '../store/hue'
 
@@ -48,6 +48,7 @@ const LEG_KEYS: (keyof SetupConfig)[] = ['legStyle', 'legInset', 'legMaterial']
 const MONITOR_KEYS: (keyof SetupConfig)[] = ['monitorMount', 'armHeight', 'screenBrightness']
 const DEVICE_KEYS: (keyof SetupConfig)[] = ['macbookMode', 'dockOrientation', 'phoneScreenOn']
 const CHAIR_KEYS: (keyof SetupConfig)[] = ['chairModel']
+const KEYBOARD_KEYS: (keyof SetupConfig)[] = ['keyboardModel']
 const SPEAKER_KEYS: (keyof SetupConfig)[] = [
   'speakersOn',
   'speakerStandStyle',
@@ -170,6 +171,15 @@ export function Controls() {
     { order: 5.5, collapsed: true },
   )
   useResync(setChair as LevaSet, CHAIR_KEYS)
+
+  const [, setKeyboard] = useControls(
+    'Clavier',
+    () => ({
+      keyboardModel: bound('keyboardModel', { label: 'Modèle', options: levaOptions(KEYBOARD_LABELS) }),
+    }),
+    { order: 5.6, collapsed: true },
+  )
+  useResync(setKeyboard as LevaSet, KEYBOARD_KEYS)
 
   const [, setVisibility] = useControls(
     'Visibilité',

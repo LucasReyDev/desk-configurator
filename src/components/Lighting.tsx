@@ -1,9 +1,24 @@
-import { Suspense, useEffect, useRef } from 'react'
+import { Component, Suspense, useEffect, useRef, type ReactNode } from 'react'
 import * as THREE from 'three'
 import { Environment } from '@react-three/drei'
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js'
 import { useShallow } from 'zustand/react/shallow'
 import { useSetupStore } from '../store/useSetupStore'
+import { LITE } from '../utils/quality'
+
+/** Served with the page: the drei preset would fetch it from a CDN that office networks often block. */
+const HDR = `${import.meta.env.BASE_URL}hdri/lebombo_1k.hdr`
+
+/** A failed HDR load leaves the scene without image lighting instead of taking the whole canvas down. */
+class SkipOnError extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
+}
 
 // required once so MeshStandard/Physical materials respond to RectAreaLights
 RectAreaLightUniformsLib.init()
@@ -27,10 +42,12 @@ export function Lighting() {
 
   return (
     <>
-      <Suspense fallback={null}>
-        {/* at night the HDR fill drops: the room is lit by the lamp, the screens and the Hue bars */}
-        <Environment preset="apartment" environmentIntensity={envIntensity * (night ? 0.12 : 1)} />
-      </Suspense>
+      <SkipOnError>
+        <Suspense fallback={null}>
+          {/* at night the HDR fill drops: the room is lit by the lamp, the screens and the Hue bars */}
+          <Environment files={HDR} environmentIntensity={envIntensity * (night ? 0.12 : 1)} />
+        </Suspense>
+      </SkipOnError>
       <object3D ref={target} position={[0, height, 0]} />
       <directionalLight
         ref={key}
@@ -39,7 +56,7 @@ export function Lighting() {
         intensity={night ? sunIntensity * 0.3 : sunIntensity}
         color={night ? '#9fb3ff' : '#fff4e6'}
         castShadow
-        shadow-mapSize={[4096, 4096]}
+        shadow-mapSize={LITE ? [1024, 1024] : [4096, 4096]}
         shadow-bias={-0.0002}
         shadow-normalBias={0.02}
         shadow-radius={5}

@@ -1,6 +1,6 @@
 // Real-world dimensions of every movable item, in meters.
 // Convention: w = along X (width), d = along Z (depth), h = along Y (height).
-import type { DockOrientation, MacbookMode, MonitorMount } from '../store/useSetupStore'
+import type { DockOrientation, KeyboardModel, MacbookMode, MonitorMount } from '../store/useSetupStore'
 
 export type PeripheralId =
   | 'monitor'
@@ -167,6 +167,20 @@ export interface FootprintContext {
   monitorMount: MonitorMount
   macbookMode: MacbookMode
   dockOrientation: DockOrientation
+  keyboardModel: KeyboardModel
+}
+
+/** NuPhy Node75 (low profile): 317.1 x 137.1 mm, 13.8 mm at the front, 22.4 mm at the back. */
+export const NODE75_SIZE = { w: 0.3171, d: 0.1371, h: 0.0224 }
+
+/** Size and label of an item as configured (the keyboard has several models). */
+export function peripheralSpec(id: PeripheralId, c: Pick<FootprintContext, 'keyboardModel'>) {
+  const spec = PERIPHERALS[id]
+  if (id === 'keyboard' && c.keyboardModel !== 'k8') {
+    const label = c.keyboardModel === 'node75White' ? 'NuPhy Node75 Lunar White' : 'NuPhy Node75 Ink Gray'
+    return { ...spec, label, size: NODE75_SIZE }
+  }
+  return spec
 }
 
 /** Footprint for the item's current mode (MacBook closed, dock flat, monitor on arm...). */
@@ -180,6 +194,8 @@ export function getFootprint(id: PeripheralId, c: FootprintContext): { hx: numbe
       return PERIPHERALS.macbook.footprint
     case 'dock':
       return c.dockOrientation === 'flat' ? { hx: 0.0655, hz: 0.049 } : PERIPHERALS.dock.footprint
+    case 'keyboard':
+      return c.keyboardModel === 'k8' ? PERIPHERALS.keyboard.footprint : { hx: NODE75_SIZE.w / 2, hz: NODE75_SIZE.d / 2 }
     default:
       return PERIPHERALS[id].footprint
   }

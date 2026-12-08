@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useSetupStore } from '../../store/useSetupStore'
-import { PERIPHERALS } from '../../data/catalog'
+import { peripheralSpec } from '../../data/catalog'
 import { CAMERA_VIEWS } from '../../data/cameras'
 import { cm } from '../../utils/format'
 import { MONITOR_PANEL } from '../../data/catalog'
 import { CC_BY, MODEL_CREDITS } from '../../data/modelCredits'
 import { DeskPartPanel, ItemActions } from './ItemActions'
 import { isShippedPreset } from '../../data/ownerPreset'
+import { LITE, LITE_AUTO, qualitySwitchUrl } from '../../utils/quality'
 
 function PresetPanel() {
   const { presets, savePreset, loadPreset, deletePreset, resetAll, width, depth } = useSetupStore(
@@ -91,10 +92,11 @@ function CameraBar() {
 }
 
 function SelectionHint() {
-  const { selectedId, focus, mode, setMode, select, placement } = useSetupStore(
+  const { selectedId, focus, keyboardModel, mode, setMode, select, placement } = useSetupStore(
     useShallow((s) => ({
       selectedId: s.selectedId,
       focus: s.focus,
+      keyboardModel: s.config.keyboardModel,
       mode: s.transformMode,
       setMode: s.setTransformMode,
       select: s.select,
@@ -109,7 +111,7 @@ function SelectionHint() {
       </div>
     )
   }
-  const spec = PERIPHERALS[selectedId]
+  const spec = peripheralSpec(selectedId, { keyboardModel })
   const deg = Math.round(((placement.rotY * 180) / Math.PI + 360) % 360)
   return (
     <div className="panel selection">
@@ -146,6 +148,22 @@ function TimeBar() {
         <kbd>N</kbd>
         Nuit
       </button>
+    </div>
+  )
+}
+
+/** Link to the same page in lite or full quality. */
+function QualityLink() {
+  const title = LITE
+    ? LITE_AUTO
+      ? 'Mode léger activé automatiquement (rendu logiciel détecté). Cliquer pour la qualité max.'
+      : 'Mode léger : sans post-traitement, ombres réduites. Cliquer pour la qualité max.'
+    : 'Pour les ordinateurs modestes : moins d\'effets, rendu plus rapide.'
+  return (
+    <div className="panel history">
+      <a className={LITE ? 'button-link is-active' : 'button-link'} href={qualitySwitchUrl()} title={title}>
+        {LITE ? 'Mode léger' : 'Mode léger ?'}
+      </a>
     </div>
   )
 }
@@ -229,6 +247,7 @@ export function Overlay() {
         <div className="overlay__row">
           <HistoryBar />
           <TimeBar />
+          <QualityLink />
         </div>
         <SelectionHint />
         <DockClearanceWarning />

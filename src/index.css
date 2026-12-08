@@ -84,7 +84,8 @@ body,
   font-size: 12px;
 }
 
-.panel button {
+.panel button,
+.panel a.button-link {
   font: inherit;
   cursor: pointer;
   border: 1px solid transparent;
@@ -95,11 +96,18 @@ body,
   transition: background 120ms ease;
 }
 
-.panel button:hover {
+.panel a.button-link {
+  text-decoration: none;
+  display: inline-block;
+}
+
+.panel button:hover,
+.panel a.button-link:hover {
   background: rgba(0, 0, 0, 0.09);
 }
 
-.panel button.is-active {
+.panel button.is-active,
+.panel a.button-link.is-active {
   background: var(--accent);
   color: white;
 }
@@ -406,4 +414,17 @@ kbd {
 .actions__footer {
   display: flex;
   justify-content: flex-end;
+}
+
+.nowebgl {
+  max-width: 520px;
+  margin: 18vh auto 0;
+  padding: 0 24px;
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: #2b2925;
+}
+
+.nowebgl h1 {
+  font-size: 22px;
+  margin-bottom: 10px;
 }

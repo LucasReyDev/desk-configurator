@@ -3,6 +3,7 @@ import { Bloom, EffectComposer, N8AO, ToneMapping } from '@react-three/postproce
 import { ToneMappingMode } from 'postprocessing'
 import { useShallow } from 'zustand/react/shallow'
 import { useSetupStore } from '../store/useSetupStore'
+import { LITE } from '../utils/quality'
 import { SelectionOutline } from './SelectionOutline'
 
 /**
@@ -36,7 +37,7 @@ export function PostFX() {
   )
   // on retina screens the image is already supersampled: MSAA would quadruple a 4x buffer for little gain
   const dpr = useThree((st) => st.viewport.dpr)
-  if (!postFX) return null
+  if (!postFX || LITE) return null
   return (
     <>
       <AutoClearScope />

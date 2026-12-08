@@ -13,6 +13,7 @@ import { useSceneRevision } from '../store/sceneRevision'
 import { ContactShadowsOnChange } from './ContactShadowsOnChange'
 import type { ThreeEvent } from '@react-three/fiber'
 import type { DeskPart } from '../store/useSetupStore'
+import { LITE } from '../utils/quality'
 import { deskPartRegistry } from '../store/objectRegistry'
 
 /**
@@ -158,7 +159,7 @@ export function Desk() {
         color="#000000"
       />
       <DeskGrid />
-      {realtimeReflections && isMetallicTop(topMaterial) && (
+      {realtimeReflections && !LITE && isMetallicTop(topMaterial) && (
         <PlateReflection material={material} plate={plate} y={height} />
       )}
     </group>

@@ -5,6 +5,8 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { PERIPHERALS } from '../../data/catalog'
 import { getMaterials } from '../../materials/common'
 import { ModelOrFallback } from './ModelOrFallback'
+import { NuphyNode75 } from './NuphyNode75'
+import { useSetupStore } from '../../store/useSetupStore'
 
 const { w: W, d: D, h: H } = PERIPHERALS.keyboard.size
 const U = 0.019
@@ -38,7 +40,15 @@ function capGeometry(units: number) {
   return g
 }
 
+/** The keyboard picked in the config. */
 export function Keyboard() {
+  const model = useSetupStore((s) => s.config.keyboardModel)
+  if (model === 'node75White') return <NuphyNode75 variant="white" />
+  if (model === 'node75Gray') return <NuphyNode75 variant="gray" />
+  return <KeychronK8 />
+}
+
+function KeychronK8() {
   const m = getMaterials()
   const caps = useMemo(() => {
     const out: { units: number; tone: Tone; x: number; z: number }[] = []

@@ -1,4 +1,4 @@
-import type { ChairModel, LegStyle, MacbookMode, SpeakerStandStyle } from '../store/useSetupStore'
+import type { ChairModel, DeviceColor, KeyboardModel, LegStyle, MacbookMode, SpeakerStandStyle } from '../store/useSetupStore'
 
 /** Labels shared by the Leva panel and the per-item actions. */
 export const MACBOOK_MODE_LABELS: Record<MacbookMode, string> = {
@@ -23,6 +23,14 @@ export const CHAIR_LABELS: Record<ChairModel, string> = {
   gesture: 'Steelcase Gesture',
   eames: 'Eames Aluminum Group',
 }
+
+export const KEYBOARD_LABELS: Record<KeyboardModel, string> = {
+  k8: 'Keychron K8 (TKL)',
+  node75White: 'NuPhy Node75 Lunar White',
+  node75Gray: 'NuPhy Node75 Ink Gray',
+}
+
+export const DEVICE_COLOR_LABELS: Record<DeviceColor, string> = { black: 'Noir', white: 'Blanc' }
 
 /** Leva wants { label: value }. */
 export function levaOptions<T extends string>(labels: Record<T, string>): Record<string, T> {
