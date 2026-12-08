@@ -1,8 +1,9 @@
-import { Component, Suspense, useEffect, useMemo, useState } from 'react'
+import { Component, Suspense, useEffect, useMemo } from 'react'
 import type { ReactNode } from 'react'
 import * as THREE from 'three'
 import { useGLTF } from '@react-three/drei'
 import { bumpScene } from '../../store/sceneRevision'
+import { LITE } from '../../utils/quality'
 
 /**
  * Optional .glb override: if /public/models/<name>.glb exists, it replaces the
@@ -10,24 +11,13 @@ import { bumpScene } from '../../store/sceneRevision'
  * (bottom center). Otherwise, or on any load error, the procedural model shows.
  */
 
-const probes = new Map<string, Promise<boolean>>()
-
 /**
- * HEAD probe: static hosts answer 404 for a missing file, and the Vite dev
- * server answers unknown paths with index.html, hence the content-type test.
- * (A Range request used to read the magic bytes, but a CDN-cached partial
- * response then fed the GLB loader 4 bytes instead of the file.)
+ * The overrides present in public/models, listed at build time (vite.config.ts):
+ * no request is spent probing for models that do not exist. Lite mode keeps
+ * the procedural models, sparing the downloads and the GLB parsing.
  */
-function probeGlb(url: string): Promise<boolean> {
-  let p = probes.get(url)
-  if (!p) {
-    p = fetch(url, { method: 'HEAD' })
-      .then((res) => res.ok && !(res.headers.get('content-type') ?? '').includes('text/html'))
-      .catch(() => false)
-    probes.set(url, p)
-  }
-  return p
-}
+// (undefined only in a dev server started before vite.config.ts defined it)
+const AVAILABLE = new Set(LITE || typeof __GLB_MODELS__ === 'undefined' ? [] : __GLB_MODELS__)
 
 class GlbErrorBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
@@ -116,16 +106,7 @@ export function ModelOrFallback({
 } & GlbOptions) {
   // BASE_URL keeps the path right when the site is served from a subfolder (GitHub Pages)
   const url = `${import.meta.env.BASE_URL}models/${name}.glb`
-  const [hasGlb, setHasGlb] = useState(false)
-  useEffect(() => {
-    let alive = true
-    probeGlb(url).then((ok) => alive && setHasGlb(ok))
-    return () => {
-      alive = false
-    }
-  }, [url])
-
-  if (!hasGlb) return <>{children}</>
+  if (!AVAILABLE.has(name)) return <>{children}</>
   return (
     <GlbErrorBoundary fallback={children}>
       <Suspense fallback={children}>

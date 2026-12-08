@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { LITE } from '../utils/quality'
 import { clamp01, createCanvas, makeFbm, makeValueNoise, mulberry32 } from './noise'
 
 /**
@@ -36,13 +37,20 @@ function toTexture(canvas: HTMLCanvasElement, color: boolean): THREE.CanvasTextu
   return tex
 }
 
-/** Paints three canvases (color, roughness, height) in a single pixel pass. */
+/**
+ * Paints three canvases (color, roughness, height) in a single pixel pass.
+ * Lite mode paints them at half resolution: a quarter of the work, sampling
+ * every other pixel so the pattern and its tiling stay the same.
+ */
 function paint(
-  w: number,
-  h: number,
+  fullW: number,
+  fullH: number,
   pixel: (x: number, y: number) => { r: number; g: number; b: number; rough: number; height: number },
   wants: { color?: boolean; rough?: boolean; height?: boolean } = { color: true, rough: true, height: true },
 ) {
+  const step = LITE ? 2 : 1
+  const w = fullW / step
+  const h = fullH / step
   const color = createCanvas(w, h)
   const rough = createCanvas(w, h)
   const height = createCanvas(w, h)
@@ -51,7 +59,7 @@ function paint(
   const hi = height.ctx.createImageData(w, h)
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      const p = pixel(x, y)
+      const p = pixel(x * step, y * step)
       const i = (y * w + x) * 4
       ci.data[i] = clamp01(p.r) * 255
       ci.data[i + 1] = clamp01(p.g) * 255
