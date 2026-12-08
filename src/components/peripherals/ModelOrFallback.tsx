@@ -14,10 +14,16 @@ import { LITE } from '../../utils/quality'
 /**
  * The overrides present in public/models, listed at build time (vite.config.ts):
  * no request is spent probing for models that do not exist. Lite mode keeps
- * the procedural models, sparing the downloads and the GLB parsing.
+ * only the small ones (the mouse) and the procedural models for the rest,
+ * sparing megabytes of downloads and GLB parsing.
  */
+const LITE_MAX_BYTES = 300_000
 // (undefined only in a dev server started before vite.config.ts defined it)
-const AVAILABLE = new Set(LITE || typeof __GLB_MODELS__ === 'undefined' ? [] : __GLB_MODELS__)
+const AVAILABLE = new Set(
+  Object.entries(typeof __GLB_MODELS__ === 'undefined' ? {} : __GLB_MODELS__)
+    .filter(([, bytes]) => !LITE || bytes <= LITE_MAX_BYTES)
+    .map(([name]) => name),
+)
 
 class GlbErrorBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
