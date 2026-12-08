@@ -80,6 +80,8 @@ export interface SetupConfig {
   hueOn: boolean
   hueColor: string
   hueIntensity: number
+  /** Housing color of the Hue Play bars. */
+  hueBodyColor: DeviceColor
   /** Per bar: lit, and which bottom facet it rests on. */
   hueBars: Record<HueId, HueBarState>
   // room
@@ -158,6 +160,7 @@ export const DEFAULT_CONFIG: SetupConfig = {
   hueOn: true,
   hueColor: '#ff7b3a',
   hueIntensity: 1,
+  hueBodyColor: 'black',
   hueBars: {
     hue1: { on: true, lean: 'wall' },
     hue2: { on: true, lean: 'wall' },

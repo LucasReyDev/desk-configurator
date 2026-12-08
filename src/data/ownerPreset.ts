@@ -35,6 +35,7 @@ export const OWNER_PRESET = {
     "hueOn": true,
     "hueColor": "#ff7b3a",
     "hueIntensity": 1.05,
+    "hueBodyColor": "white",
     "hueBars": {
       "hue1": {
         "on": true,
@@ -214,6 +215,7 @@ const CURRENT_PRESET = {
     "hueOn": true,
     "hueColor": "#ff7b3a",
     "hueIntensity": 1,
+    "hueBodyColor": "white",
     "hueBars": {
       "hue1": {
         "on": true,

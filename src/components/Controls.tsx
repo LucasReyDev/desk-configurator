@@ -5,7 +5,7 @@ import type { SetupConfig } from '../store/useSetupStore'
 import { TOP_MATERIAL_OPTIONS } from '../materials/deskMaterials'
 import { LEG_MATERIAL_OPTIONS } from '../materials/legMaterials'
 import { PERIPHERALS, PERIPHERAL_IDS } from '../data/catalog'
-import { AUDIO_INTERFACE_LABELS, CHAIR_LABELS, KEYBOARD_LABELS, LEG_STYLE_OPTIONS, MACBOOK_MODE_LABELS, SPEAKER_STAND_LABELS, levaOptions } from '../data/options'
+import { AUDIO_INTERFACE_LABELS, CHAIR_LABELS, DEVICE_COLOR_LABELS, KEYBOARD_LABELS, LEG_STYLE_OPTIONS, MACBOOK_MODE_LABELS, SPEAKER_STAND_LABELS, levaOptions } from '../data/options'
 import { alignXeneon, dockUnderScreen, showXeneon } from '../store/actions'
 import { leanAllHue, setAllHueOn } from '../store/hue'
 
@@ -57,7 +57,7 @@ const SPEAKER_KEYS: (keyof SetupConfig)[] = [
   'speakerAutoHeight',
   'speakerStandHeight',
 ]
-const HUE_KEYS: (keyof SetupConfig)[] = ['hueOn', 'hueColor', 'hueIntensity']
+const HUE_KEYS: (keyof SetupConfig)[] = ['hueOn', 'hueColor', 'hueIntensity', 'hueBodyColor']
 const ROOM_KEYS: (keyof SetupConfig)[] = [
   'roomWidth',
   'roomDepth',
@@ -248,6 +248,7 @@ export function Controls() {
       },
       hueColor: bound('hueColor', { label: 'Couleur' }),
       hueIntensity: bound('hueIntensity', { label: 'Intensité', min: 0, max: 2.5, step: 0.05 }),
+      hueBodyColor: bound('hueBodyColor', { label: 'Boîtier', options: levaOptions(DEVICE_COLOR_LABELS) }),
       lean: buttonGroup({
         label: 'Toutes vers',
         opts: { 'Le mur': () => leanAllHue('wall'), 'La pièce': () => leanAllHue('room') },

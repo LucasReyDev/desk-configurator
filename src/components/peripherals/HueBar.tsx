@@ -87,6 +87,7 @@ function useHueBar(id: HueId) {
       lean: s.config.hueBars[id].lean,
       color: s.config.hueColor,
       intensity: s.config.hueIntensity,
+      white: s.config.hueBodyColor === 'white',
     })),
   )
 }
@@ -98,7 +99,7 @@ function useHueBar(id: HueId) {
  * at the plate surface under the bar's center.
  */
 export function HueBar({ id }: { id: HueId }) {
-  const { on, lean, color, intensity } = useHueBar(id)
+  const { on, lean, color, intensity, white } = useHueBar(id)
   const m = getMaterials()
   const { length: L, width: FW, depth: FD } = HUE_BAR_SIZE
   const lit = on && intensity > 0
@@ -130,7 +131,8 @@ export function HueBar({ id }: { id: HueId }) {
 
   const diffuser = useMemo(() => {
     const mat = new THREE.MeshStandardMaterial({
-      color: '#202020',
+      // the white model's opal diffuser reads milky white when off
+      color: white ? '#e4e3df' : '#202020',
       emissive: new THREE.Color(color),
       emissiveIntensity: on ? 2.5 * intensity : 0,
       roughness: 0.4,
@@ -140,8 +142,27 @@ export function HueBar({ id }: { id: HueId }) {
     mat.polygonOffsetFactor = -1
     mat.polygonOffsetUnits = -1
     return mat
-  }, [color, intensity, on])
+  }, [color, intensity, on, white])
   useEffect(() => () => diffuser.dispose(), [diffuser])
+
+  // white model: white aluminium housing and soft-touch white end caps
+  const whiteMats = useMemo(
+    () =>
+      white
+        ? {
+            body: new THREE.MeshPhysicalMaterial({ color: '#efeeea', roughness: 0.38, metalness: 0.15, clearcoat: 0.2, clearcoatRoughness: 0.4 }),
+            cap: new THREE.MeshStandardMaterial({ color: '#e9e8e4', roughness: 0.6 }),
+          }
+        : null,
+    [white],
+  )
+  useEffect(
+    () => () => {
+      whiteMats?.body.dispose()
+      whiteMats?.cap.dispose()
+    },
+    [whiteMats],
+  )
 
   const faceY = FD - CAP_BEVEL
   const faceW = FW - 2 * CAP_BEVEL - 0.005 - 0.004
@@ -149,13 +170,13 @@ export function HueBar({ id }: { id: HueId }) {
   return (
     <group position={[0, parts.lift, parts.shiftZ]} rotation={[angle, 0, 0]}>
       {/* aluminium body between two soft-touch end caps */}
-      <mesh geometry={parts.body} material={m.blackMatte} castShadow receiveShadow />
+      <mesh geometry={parts.body} material={whiteMats?.body ?? m.blackMatte} castShadow receiveShadow />
       {[-1, 1].map((side) => (
         <mesh
           key={side}
           geometry={parts.cap}
           position={[side * (L / 2 - END_CAP / 2), 0, 0]}
-          material={m.softTouch}
+          material={whiteMats?.cap ?? m.softTouch}
           castShadow
           receiveShadow
         />

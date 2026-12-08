@@ -200,7 +200,7 @@ function SpeakerActions() {
 
 function HueActions({ id }: { id: PeripheralId }) {
   const hueId = id as HueId
-  const c = useConfig(['hueOn', 'hueColor', 'hueIntensity'])
+  const c = useConfig(['hueOn', 'hueColor', 'hueIntensity', 'hueBodyColor'])
   const bar = useSetupStore((s) => s.config.hueBars[hueId])
   return (
     <>
@@ -223,6 +223,9 @@ function HueActions({ id }: { id: PeripheralId }) {
           format={(v) => v.toFixed(2)}
           onChange={(v) => apply({ hueIntensity: v })}
         />
+      </Row>
+      <Row label="Boîtier">
+        <Segmented value={c.hueBodyColor} options={DEVICE_COLOR_LABELS} onChange={(v) => apply({ hueBodyColor: v })} />
       </Row>
     </>
   )
