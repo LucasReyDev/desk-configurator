@@ -9,8 +9,8 @@ import { useSetupStore } from '../../store/useSetupStore'
 
 /*
  * Elgato Stream Deck +, modelled from Elgato's product photos: a 140 x 137 mm
- * slab, 24 mm thick, leaning back on a separate wedge stand (140 x 138 x
- * 110 mm overall). Face, measured from the top edge: logo at 6 mm, two rows
+ * slab, 24 mm thick, standing on its bottom edge and leaning back on a
+ * kickstand hidden behind it. Face, measured from the top edge: logo at 6 mm, two rows
  * of four LCD keys (17.5 mm caps in square wells, 29.8 mm by 22 mm pitch)
  * centred at 21.5 and 43.5 mm, a flush black glass window (121 x 24 mm)
  * holding the 110 x 14 mm touch strip at 71 mm, and a recessed pocket
@@ -26,7 +26,6 @@ const CORNER_R = 0.011
 const EDGE_R = 0.0016
 /** Lean back from vertical. */
 const LEAN = THREE.MathUtils.degToRad(46)
-const STAND_T = 0.006
 const GAP = 0.0004
 
 /** Face positions in mm from the top edge, converted to local y (up from the bottom edge). */
@@ -154,35 +153,36 @@ export function StreamDeck() {
     const well = new THREE.ShapeGeometry(roundedRect(new THREE.Shape(), 0, 0, WELL, WELL, 0.0022) as THREE.Shape, 6)
     const window = new THREE.ShapeGeometry(roundedRect(new THREE.Shape(), 0, STRIP_Y, 0.121, 0.024, 0.0015) as THREE.Shape, 4)
 
-    // stand profile in (z, y): base plate plus a kickstand under the body back
+    // The body stands on its back bottom edge, right on the desk; a kickstand
+    // behind it, narrower than the body, holds the lean. From the front only
+    // the device shows: no plate, no lift.
     const groupZ = PERIPHERALS.streamdeck.size.d / 2 - 0.002
     const sin = Math.sin(LEAN)
     const cos = Math.cos(LEAN)
-    const backAt = (s: number) => new THREE.Vector2(groupZ - T * cos - s * sin - GAP, STAND_T + s * cos)
-    const zBack = -PERIPHERALS.streamdeck.size.d / 2
-    // the plate stops just past the pivot edge, hidden under the body
-    const zFront = groupZ - T * cos + 0.004
+    /** Point on the body back face, s up from its bottom edge, just off the surface. */
+    const backAt = (s: number) => new THREE.Vector2(groupZ - T * cos - s * sin - GAP, s * cos - GAP)
+    const heel = backAt(0)
+    const top = backAt(0.078)
+    const toe = new THREE.Vector2(top.x - 0.016, 0)
     const s = new THREE.Shape()
-    s.moveTo(zFront, 0)
-    s.lineTo(zBack, 0)
-    s.lineTo(zBack, 0.0075)
-    const top = backAt(0.07)
-    s.lineTo(top.x - 0.004, top.y + 0.002)
+    s.moveTo(heel.x - 0.004, 0)
+    s.lineTo(toe.x, 0)
+    s.lineTo(toe.x + 0.002, 0.008)
+    s.lineTo(top.x - 0.003, top.y - 0.002)
     s.lineTo(top.x, top.y)
-    const foot = backAt(0)
-    s.lineTo(foot.x, foot.y)
-    s.lineTo(zFront, STAND_T)
+    s.lineTo(backAt(0.01).x, backAt(0.01).y)
     s.closePath()
-    // hollow the wedge: the stand reads as a plate and a strut, not a block
+    // hollow it: a strut and a foot rather than a solid wedge
     const hole = new THREE.Path()
-    hole.moveTo(foot.x - 0.006, STAND_T + 0.001)
-    hole.lineTo(zBack + 0.012, STAND_T + 0.001)
-    hole.lineTo(backAt(0.05).x - 0.006, backAt(0.05).y - 0.004)
+    hole.moveTo(backAt(0.022).x - 0.006, 0.006)
+    hole.lineTo(toe.x + 0.008, 0.006)
+    hole.lineTo(backAt(0.062).x - 0.007, backAt(0.062).y - 0.006)
     hole.closePath()
     s.holes.push(hole)
-    const stand = new THREE.ExtrudeGeometry(s, { depth: 0.118, bevelEnabled: true, bevelThickness: 0.0008, bevelSize: 0.0008, bevelSegments: 2 })
+    const STAND_W = 0.09
+    const stand = new THREE.ExtrudeGeometry(s, { depth: STAND_W, bevelEnabled: true, bevelThickness: 0.0008, bevelSize: 0.0008, bevelSegments: 2 })
     stand.rotateY(Math.PI / 2)
-    stand.translate(-0.059, 0, 0)
+    stand.translate(-STAND_W / 2, 0.0008, 0)
 
     const glass = new THREE.MeshPhysicalMaterial({ color: '#050506', roughness: 0.08, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04 })
     const pocketMat = white
@@ -211,8 +211,8 @@ export function StreamDeck() {
     <ModelOrFallback name="stream-deck-plus" size={PERIPHERALS.streamdeck.size}>
       <group>
         <mesh geometry={p.stand} material={p.standMat} castShadow receiveShadow />
-        {/* the body pivots on its back bottom edge, which rests on the stand plate */}
-        <group position={[0, STAND_T + T * Math.sin(LEAN), p.groupZ]} rotation={[-LEAN, 0, 0]}>
+        {/* the body pivots on its back bottom edge, which rests on the desk */}
+        <group position={[0, T * Math.sin(LEAN), p.groupZ]} rotation={[-LEAN, 0, 0]}>
           <mesh geometry={p.body.back} material={p.shell} castShadow receiveShadow />
           <mesh geometry={p.body.skin} material={p.shell} castShadow receiveShadow />
           {/* floors of the recesses */}
