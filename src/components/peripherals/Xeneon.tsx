@@ -5,9 +5,13 @@ import { useSetupStore } from '../../store/useSetupStore'
 import { emissiveMaterial, getMaterials } from '../../materials/common'
 import { xeneonDashboard } from '../../materials/textures'
 
-/** Corsair Xeneon Edge: 372 x 120 x 22 mm body, 14.5" 32:9 panel (about 355 x 100 mm active area). */
+/**
+ * Corsair Xeneon Edge: 372 x 120 x 22 mm body. The 2560 x 720 image fills it
+ * to about 7 mm of the sides and 9 mm of the top and bottom (Corsair's
+ * front photo with the 372 x 120 mm dimension lines).
+ */
 const BODY = { w: 0.372, h: 0.12, t: 0.022 }
-const SCREEN = { w: 0.3546, h: 0.0997 }
+const SCREEN = { w: 0.358, h: 0.358 / (2560 / 720) }
 /**
  * Recline of the screen on its magnetic stand, back from vertical. Corsair
  * gives no figure; 30 deg matches the product and desk photos.
@@ -17,14 +21,15 @@ const SIN = Math.sin(RECLINE)
 const COS = Math.cos(RECLINE)
 
 /**
- * The stand is a shell exactly as wide as the screen, hidden behind it: two
- * open end frames, a back panel (cable notch at the bottom), a floor, a front
- * lip and a cable cover in the middle of the top. Measured in (z, y) on the
+ * The stand is a shell exactly as wide as the screen and entirely behind it:
+ * two open end frames, a back panel (cable notch at the bottom), a floor and
+ * a cable cover in the middle of the top. Nothing of it shows in front: the
+ * screen's bottom edge rests on the desk itself. Measured in (z, y) on the
  * side profile, z toward the user.
  */
 const WALL = 0.007 // end frame bar width
 const CAP_T = 0.008 // end frame thickness along x
-const PANEL_T = 0.004 // back panel, floor and lip thickness
+const PANEL_T = 0.004 // back panel and floor thickness
 const FLOOR = 0.004
 /** The stand holds the screen's back up to this far along it. */
 const HOLD_UP = 0.1
@@ -32,24 +37,19 @@ const HOLD_UP = 0.1
 const TOP_LEN = 0.025
 const CHAMFER = 0.01
 
-/** Screen frame: origin on its bottom back edge, `up` along its back, `out` toward the user. */
-const Z_B = (TOP_LEN + HOLD_UP * SIN - BODY.t * COS - PANEL_T) / 2
-const Y_B = FLOOR
+/** Screen frame: origin on its bottom back edge, on the desk; `up` along its back, `out` toward the user. */
+const Z_B = (TOP_LEN + HOLD_UP * SIN - BODY.t * COS) / 2
+const Y_B = 0
 function onScreen(up: number, out: number): [number, number] {
   return [Z_B - up * SIN + out * COS, Y_B + up * COS + out * SIN]
 }
 
 const [HOLD_Z, TOP_Y] = onScreen(HOLD_UP, 0)
 const BACK_Z = HOLD_Z - TOP_LEN
-const [CORNER_Z, LIP_Y] = onScreen(0, BODY.t)
-const FRONT_Z = CORNER_Z + PANEL_T
 
 /** End frame profile with its window, as a shape in (-z, y) so that extruding and turning it onto X keeps +z forward. */
 function endFrameShape() {
   const outline: [number, number][] = [
-    [FRONT_Z, 0],
-    [FRONT_Z, LIP_Y],
-    [CORNER_Z, LIP_Y],
     [Z_B, Y_B],
     [HOLD_Z, TOP_Y],
     [BACK_Z + CHAMFER, TOP_Y],
@@ -60,7 +60,7 @@ function endFrameShape() {
   // window: WALL inside the outline, its front following the screen's back
   const frontAt = (y: number) => Z_B - (y - Y_B) * Math.tan(RECLINE) - WALL / COS
   const backZ = BACK_Z + WALL
-  const y0 = Y_B + WALL
+  const y0 = WALL
   let y1 = TOP_Y - WALL
   while (y1 > y0 && frontAt(y1) - backZ < 0.01) y1 -= 0.001
   const c = 0.005
@@ -130,19 +130,10 @@ export function Xeneon({ index }: { index: 0 | 1 }) {
         <mesh key={side} geometry={geo.frame} position={[side * (BODY.w / 2 - CAP_T / 2), 0, 0]} material={stand} castShadow receiveShadow />
       ))}
       <mesh geometry={geo.panel} position={[0, 0, BACK_Z + PANEL_T / 2]} material={stand} castShadow receiveShadow />
-      {/* floor, from the back panel to the lip */}
-      <mesh position={[0, FLOOR / 2, (BACK_Z + FRONT_Z) / 2]} material={stand} receiveShadow>
-        <boxGeometry args={[inner, FLOOR, FRONT_Z - BACK_Z - 0.002]} />
+      {/* floor, from the back panel to the screen's back */}
+      <mesh position={[0, FLOOR / 2, (BACK_Z + Z_B - 0.004) / 2]} material={stand} receiveShadow>
+        <boxGeometry args={[inner, FLOOR, Z_B - 0.004 - BACK_Z]} />
       </mesh>
-      {/* front lip, just under the bottom bezel */}
-      <RoundedBox
-        args={[inner, LIP_Y, PANEL_T]}
-        radius={0.0015}
-        smoothness={2}
-        position={[0, LIP_Y / 2, FRONT_Z - PANEL_T / 2]}
-        material={stand}
-        castShadow
-      />
       {/* cable cover across the middle of the top */}
       <RoundedBox
         args={[0.07, 0.008, TOP_LEN + 0.004]}
@@ -153,7 +144,7 @@ export function Xeneon({ index }: { index: 0 | 1 }) {
         castShadow
       />
 
-      {/* screen, its back resting on the stand */}
+      {/* screen: its back rests on the stand, its bottom edge on the desk */}
       <group position={[0, Y_B, Z_B]} rotation={[-RECLINE, 0, 0]}>
         <RoundedBox
           args={[BODY.w, BODY.h, BODY.t]}

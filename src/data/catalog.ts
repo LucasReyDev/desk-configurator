@@ -54,9 +54,9 @@ const xeneon = (n: 1 | 2): PeripheralSpec => ({
   id: `xeneon${n}` as PeripheralId,
   label: `Corsair Xeneon Edge ${n}`,
   surface: 'plate',
-  // the stand hides behind the screen; reclined 30 deg it stands 11.9 cm tall, 9.8 cm deep
-  size: { w: 0.372, d: 0.098, h: 0.119 },
-  footprint: { hx: 0.186, hz: 0.049 },
+  // the stand hides behind the screen; reclined 30 deg it stands 11.5 cm tall, 9.4 cm deep
+  size: { w: 0.372, d: 0.094, h: 0.115 },
+  footprint: { hx: 0.186, hz: 0.047 },
   listed: true,
 })
 

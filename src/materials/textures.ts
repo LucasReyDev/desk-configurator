@@ -538,13 +538,19 @@ export function xeneonDashboard(index: number): THREE.Texture {
     const W = 1280
     const H = 360
     const { canvas, ctx } = createCanvas(W, H)
+    // full-bleed wallpaper so the image reads right up to the thin bezel
     const bg = ctx.createLinearGradient(0, 0, W, H)
-    bg.addColorStop(0, '#0b0d14')
-    bg.addColorStop(1, '#141a28')
+    const stops = index === 0 ? ['#2b1d6b', '#7b3fa0', '#e06c8c'] : ['#14375e', '#2f6fa8', '#7cc6d6']
+    stops.forEach((c, i) => bg.addColorStop(i / (stops.length - 1), c))
     ctx.fillStyle = bg
     ctx.fillRect(0, 0, W, H)
+    const glow = ctx.createRadialGradient(W * 0.7, H * 0.2, 10, W * 0.7, H * 0.2, W * 0.5)
+    glow.addColorStop(0, 'rgba(255,255,255,0.25)')
+    glow.addColorStop(1, 'rgba(255,255,255,0)')
+    ctx.fillStyle = glow
+    ctx.fillRect(0, 0, W, H)
     const card = (x: number, y: number, w: number, h: number) => {
-      ctx.fillStyle = 'rgba(255,255,255,0.06)'
+      ctx.fillStyle = 'rgba(8,10,20,0.45)'
       ctx.beginPath()
       ctx.roundRect(x, y, w, h, 18)
       ctx.fill()
@@ -570,7 +576,7 @@ export function xeneonDashboard(index: number): THREE.Texture {
       label(name, cx, cy + r + 16, 20, 'rgba(255,255,255,0.55)')
       ctx.textAlign = 'left'
     }
-    const pad = 22
+    const pad = 12
     if (index === 0) {
       // system monitor: clock, CPU / GPU gauges, network graph
       card(pad, pad, 300, H - 2 * pad)
