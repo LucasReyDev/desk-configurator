@@ -74,11 +74,18 @@ function useChassis() {
 const PX = 2000 // canvas pixels per meter for the printed panels
 
 /** Top panel print, laid out in millimeters from the top-left corner (back left) of the 245 x 182 panel. */
-function topPrint() {
-  return canvasTexture('urx44-top', Math.round(W * PX), Math.round(D * PX), (ctx) => {
+/** Print and finish colors of the black and the white URX44. */
+const PALETTES = {
+  black: { key: 'black', bg: '#111214', ink: 'rgba(232,232,232,0.92)', emblem: 'rgba(150,150,152,0.9)', shell: '#16171a', knob: '#141416', bigKnob: '#111113' },
+  white: { key: 'white', bg: '#f0efec', ink: '#47484c', emblem: 'rgba(170,170,168,0.9)', shell: '#f0efec', knob: '#ebe9e3', bigKnob: '#efede8' },
+}
+type Palette = (typeof PALETTES)['black']
+
+function topPrint(c: Palette) {
+  return canvasTexture(`urx44-top-${c.key}`, Math.round(W * PX), Math.round(D * PX), (ctx) => {
     const mm = (v: number) => v * PX * 0.001
-    ctx.fillStyle = 'rgba(232,232,232,0.92)'
-    ctx.strokeStyle = 'rgba(232,232,232,0.85)'
+    ctx.fillStyle = c.ink
+    ctx.strokeStyle = c.ink
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     // INPUT | OUTPUT pill on a long rule, back left
@@ -87,18 +94,18 @@ function topPrint() {
     ctx.moveTo(mm(24), mm(24.5))
     ctx.lineTo(mm(115), mm(24.5))
     ctx.stroke()
-    ctx.fillStyle = '#111214'
+    ctx.fillStyle = c.bg
     roundRect(ctx, mm(57), mm(22), mm(27), mm(5), mm(1.2))
     ctx.fill()
     ctx.stroke()
-    ctx.fillStyle = 'rgba(232,232,232,0.92)'
+    ctx.fillStyle = c.ink
     roundRect(ctx, mm(70.5), mm(22), mm(13.5), mm(5), mm(1.2))
     ctx.fill()
     ctx.font = `600 ${mm(2.6)}px Helvetica, Arial, sans-serif`
     ctx.fillText('INPUT', mm(63.8), mm(24.6))
-    ctx.fillStyle = '#111214'
+    ctx.fillStyle = c.bg
     ctx.fillText('OUTPUT', mm(77.2), mm(24.6))
-    ctx.fillStyle = 'rgba(232,232,232,0.92)'
+    ctx.fillStyle = c.ink
     ctx.font = `600 ${mm(2.6)}px Helvetica, Arial, sans-serif`
     ctx.fillText('SUB  USB  MAIN', mm(141.5), mm(24.6))
     ctx.fillText('microSD', mm(174), mm(24.6))
@@ -133,11 +140,11 @@ function topPrint() {
 }
 
 /** Front face print: jack labels and icons, laid out in millimeters on the 245 x 50 face. */
-function frontPrint() {
-  return canvasTexture('urx44-front', Math.round(W * PX), Math.round(FRONT_H * PX), (ctx) => {
+function frontPrint(c: Palette) {
+  return canvasTexture(`urx44-front-${c.key}`, Math.round(W * PX), Math.round(FRONT_H * PX), (ctx) => {
     const mm = (v: number) => v * PX * 0.001
-    ctx.fillStyle = 'rgba(232,232,232,0.92)'
-    ctx.strokeStyle = 'rgba(232,232,232,0.92)'
+    ctx.fillStyle = c.ink
+    ctx.strokeStyle = c.ink
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.font = `700 ${mm(2.8)}px Helvetica, Arial, sans-serif`
@@ -257,9 +264,9 @@ function screenTexture() {
 }
 
 /** Yamaha tuning-fork emblem printed on each side wall. */
-function sideEmblem() {
-  return canvasTexture('urx44-emblem', 128, 128, (ctx) => {
-    ctx.strokeStyle = 'rgba(150,150,152,0.9)'
+function sideEmblem(c: Palette) {
+  return canvasTexture(`urx44-emblem-${c.key}`, 128, 128, (ctx) => {
+    ctx.strokeStyle = c.emblem
     ctx.lineWidth = 6
     ctx.beginPath()
     ctx.arc(64, 64, 56, 0, Math.PI * 2)
@@ -340,13 +347,16 @@ function Jack({ x, y, r, mats }: { x: number; y: number; r: number; mats: Mats }
   )
 }
 
-function useMats() {
+function useMats(white: boolean) {
   const mats = useMemo(() => {
-    const shell = new THREE.MeshPhysicalMaterial({ color: '#16171a', roughness: 0.62, metalness: 0.15, clearcoat: 0.08 })
+    const c = white ? PALETTES.white : PALETTES.black
+    const shell = white
+      ? new THREE.MeshPhysicalMaterial({ color: c.shell, roughness: 0.5, metalness: 0, clearcoat: 0.2, clearcoatRoughness: 0.4 })
+      : new THREE.MeshPhysicalMaterial({ color: c.shell, roughness: 0.62, metalness: 0.15, clearcoat: 0.08 })
     return {
       shell,
-      knob: new THREE.MeshPhysicalMaterial({ color: '#141416', roughness: 0.5, metalness: 0.05 }),
-      bigKnob: new THREE.MeshPhysicalMaterial({ color: '#111113', roughness: 0.78, metalness: 0 }),
+      knob: new THREE.MeshPhysicalMaterial({ color: c.knob, roughness: white ? 0.45 : 0.5, metalness: white ? 0 : 0.05 }),
+      bigKnob: new THREE.MeshPhysicalMaterial({ color: c.bigKnob, roughness: white ? 0.6 : 0.78, metalness: 0 }),
       collar: new THREE.MeshPhysicalMaterial({ color: '#8f9296', roughness: 0.3, metalness: 1 }),
       nut: new THREE.MeshPhysicalMaterial({ color: '#a39b8b', roughness: 0.3, metalness: 1 }),
       comboRing: new THREE.MeshPhysicalMaterial({ color: '#2b2c2f', roughness: 0.4, metalness: 0.7 }),
@@ -354,11 +364,11 @@ function useMats() {
       screw: new THREE.MeshPhysicalMaterial({ color: '#1b1b1d', roughness: 0.35, metalness: 0.8 }),
       screen: emissiveMaterial(screenTexture(), '#ffffff', 1.15),
       powerRing: emissiveMaterial(null, '#cfe4ff', 1.4),
-      topPrint: decalMaterial(topPrint()),
-      frontPrint: decalMaterial(frontPrint()),
-      emblem: decalMaterial(sideEmblem()),
+      topPrint: decalMaterial(topPrint(c)),
+      frontPrint: decalMaterial(frontPrint(c)),
+      emblem: decalMaterial(sideEmblem(c)),
     }
-  }, [])
+  }, [white])
   useEffect(
     () => () => {
       for (const mat of Object.values(mats)) mat.dispose()
@@ -370,9 +380,9 @@ function useMats() {
 type Mats = ReturnType<typeof useMats>
 
 /** Yamaha URX44; origin at the desk under its center, front (jacks) facing +Z. */
-export function AudioInterface() {
+export function AudioInterface({ white = false }: { white?: boolean }) {
   const chassis = useChassis()
-  const mats = useMats()
+  const mats = useMats(white)
   const m = getMaterials()
   // top panel frame: centered at z = 0, tilted down toward the front
   const y0 = topY(0)

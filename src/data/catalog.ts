@@ -1,6 +1,6 @@
 // Real-world dimensions of every movable item, in meters.
 // Convention: w = along X (width), d = along Z (depth), h = along Y (height).
-import type { DockOrientation, KeyboardModel, MacbookMode, MonitorMount } from '../store/useSetupStore'
+import type { AudioInterfaceModel, DockOrientation, KeyboardModel, MacbookMode, MonitorMount } from '../store/useSetupStore'
 
 export type PeripheralId =
   | 'monitor'
@@ -168,14 +168,20 @@ export interface FootprintContext {
   macbookMode: MacbookMode
   dockOrientation: DockOrientation
   keyboardModel: KeyboardModel
+  audioInterface: AudioInterfaceModel
 }
+
+/** Yamaha AG03MK2: 126 x 63 x 201 mm (Yamaha manual, general specifications). */
+export const AG03_SIZE = { w: 0.126, d: 0.201, h: 0.063 }
 
 /** NuPhy Node75 (low profile): 317.1 x 137.1 mm, 13.8 mm at the front, 22.4 mm at the back. */
 export const NODE75_SIZE = { w: 0.3171, d: 0.1371, h: 0.0224 }
 
 /** Size and label of an item as configured (the keyboard has several models). */
-export function peripheralSpec(id: PeripheralId, c: Pick<FootprintContext, 'keyboardModel'>) {
+export function peripheralSpec(id: PeripheralId, c: Pick<FootprintContext, 'keyboardModel' | 'audioInterface'>) {
   const spec = PERIPHERALS[id]
+  if (id === 'urx44' && c.audioInterface === 'ag03White') return { ...spec, label: 'Yamaha AG03MK2 White', size: AG03_SIZE }
+  if (id === 'urx44' && c.audioInterface === 'urx44White') return { ...spec, label: 'Yamaha URX44 White' }
   if (id === 'keyboard' && c.keyboardModel !== 'k8') {
     const label = c.keyboardModel === 'node75White' ? 'NuPhy Node75 Lunar White' : 'NuPhy Node75 Ink Gray'
     return { ...spec, label, size: NODE75_SIZE }
@@ -194,6 +200,8 @@ export function getFootprint(id: PeripheralId, c: FootprintContext): { hx: numbe
       return PERIPHERALS.macbook.footprint
     case 'dock':
       return c.dockOrientation === 'flat' ? { hx: 0.0655, hz: 0.049 } : PERIPHERALS.dock.footprint
+    case 'urx44':
+      return c.audioInterface === 'ag03White' ? { hx: AG03_SIZE.w / 2, hz: AG03_SIZE.d / 2 } : PERIPHERALS.urx44.footprint
     case 'keyboard':
       return c.keyboardModel === 'k8' ? PERIPHERALS.keyboard.footprint : { hx: NODE75_SIZE.w / 2, hz: NODE75_SIZE.d / 2 }
     default:

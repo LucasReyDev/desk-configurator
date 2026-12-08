@@ -37,6 +37,7 @@ export type SpeakerStandStyle = 'twin' | 'pillar' | 'tripod' | 'plinth' | 'wire'
 export type ChairModel = 'embody' | 'freedom' | 'aeron' | 'gesture' | 'eames'
 export type KeyboardModel = 'k8' | 'node75White' | 'node75Gray'
 export type DeviceColor = 'black' | 'white'
+export type AudioInterfaceModel = 'urx44' | 'urx44White' | 'ag03White'
 export type TransformMode = 'translate' | 'rotate'
 export type CameraView = 'architect' | 'seated' | 'top' | 'detail'
 
@@ -64,6 +65,7 @@ export interface SetupConfig {
   chairModel: ChairModel
   keyboardModel: KeyboardModel
   streamDeckColor: DeviceColor
+  audioInterface: AudioInterfaceModel
   // speakers (positions live in placements.speakerL / speakerR)
   speakersOn: boolean
   speakerAutoHeight: boolean
@@ -146,6 +148,7 @@ export const DEFAULT_CONFIG: SetupConfig = {
   chairModel: 'embody',
   keyboardModel: 'k8',
   streamDeckColor: 'black',
+  audioInterface: 'urx44',
   speakersOn: true,
   speakerAutoHeight: true,
   speakerStandHeight: 0.85,

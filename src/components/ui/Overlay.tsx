@@ -92,11 +92,12 @@ function CameraBar() {
 }
 
 function SelectionHint() {
-  const { selectedId, focus, keyboardModel, mode, setMode, select, placement } = useSetupStore(
+  const { selectedId, focus, keyboardModel, audioInterface, mode, setMode, select, placement } = useSetupStore(
     useShallow((s) => ({
       selectedId: s.selectedId,
       focus: s.focus,
       keyboardModel: s.config.keyboardModel,
+      audioInterface: s.config.audioInterface,
       mode: s.transformMode,
       setMode: s.setTransformMode,
       select: s.select,
@@ -111,7 +112,7 @@ function SelectionHint() {
       </div>
     )
   }
-  const spec = peripheralSpec(selectedId, { keyboardModel })
+  const spec = peripheralSpec(selectedId, { keyboardModel, audioInterface })
   const deg = Math.round(((placement.rotY * 180) / Math.PI + 360) % 360)
   return (
     <div className="panel selection">

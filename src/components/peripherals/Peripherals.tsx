@@ -7,6 +7,7 @@ import { Movable } from './Movable'
 import { Monitor } from './Monitor'
 import { MacBook } from './MacBook'
 import { AudioInterface } from './AudioInterface'
+import { YamahaAG03 } from './YamahaAG03'
 import { StreamDeck } from './StreamDeck'
 import { Keyboard } from './Keyboard'
 import { Mouse } from './Mouse'
@@ -18,6 +19,13 @@ import { Speaker } from './Speakers'
 import { HueBar, HueWallBounce } from './HueBar'
 
 /** Everything that sits on, around or behind the plate. */
+/** The audio interface picked in the config, in the URX44 slot. */
+function AudioInterfaceModel() {
+  const model = useSetupStore((s) => s.config.audioInterface)
+  if (model === 'ag03White') return <YamahaAG03 />
+  return <AudioInterface white={model === 'urx44White'} />
+}
+
 export function Peripherals() {
   const { width, depth, height, wallGap, speakersOn } = useSetupStore(
     useShallow((s) => ({
@@ -39,7 +47,7 @@ export function Peripherals() {
           <MacBook />
         </Movable>
         <Movable id="urx44">
-          <AudioInterface />
+          <AudioInterfaceModel />
         </Movable>
         <Movable id="streamdeck">
           <StreamDeck />

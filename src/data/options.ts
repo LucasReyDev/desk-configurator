@@ -1,4 +1,4 @@
-import type { ChairModel, DeviceColor, KeyboardModel, LegStyle, MacbookMode, SpeakerStandStyle } from '../store/useSetupStore'
+import type { AudioInterfaceModel, ChairModel, DeviceColor, KeyboardModel, LegStyle, MacbookMode, SpeakerStandStyle } from '../store/useSetupStore'
 
 /** Labels shared by the Leva panel and the per-item actions. */
 export const MACBOOK_MODE_LABELS: Record<MacbookMode, string> = {
@@ -28,6 +28,12 @@ export const KEYBOARD_LABELS: Record<KeyboardModel, string> = {
   k8: 'Keychron K8 (TKL)',
   node75White: 'NuPhy Node75 Lunar White',
   node75Gray: 'NuPhy Node75 Ink Gray',
+}
+
+export const AUDIO_INTERFACE_LABELS: Record<AudioInterfaceModel, string> = {
+  urx44: 'Yamaha URX44',
+  urx44White: 'Yamaha URX44 White',
+  ag03White: 'Yamaha AG03MK2 White',
 }
 
 export const DEVICE_COLOR_LABELS: Record<DeviceColor, string> = { black: 'Noir', white: 'Blanc' }

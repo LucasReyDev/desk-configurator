@@ -10,7 +10,7 @@ import type { HueId } from '../../store/useSetupStore'
 import { cm } from '../../utils/format'
 import { TOP_MATERIAL_OPTIONS } from '../../materials/deskMaterials'
 import { LEG_MATERIAL_OPTIONS } from '../../materials/legMaterials'
-import { DEVICE_COLOR_LABELS, KEYBOARD_LABELS, LEG_STYLE_OPTIONS } from '../../data/options'
+import { AUDIO_INTERFACE_LABELS, DEVICE_COLOR_LABELS, KEYBOARD_LABELS, LEG_STYLE_OPTIONS } from '../../data/options'
 import type { DeskPart } from '../../store/useSetupStore'
 
 const apply = (patch: Partial<SetupConfig>) => useSetupStore.getState().applyConfig(patch)
@@ -273,6 +273,15 @@ function StreamDeckActions() {
   )
 }
 
+function AudioActions() {
+  const c = useConfig(['audioInterface'])
+  return (
+    <Row label="Modèle">
+      <Select value={c.audioInterface} options={AUDIO_INTERFACE_LABELS} onChange={(v) => apply({ audioInterface: v })} />
+    </Row>
+  )
+}
+
 function KeyboardActions() {
   const c = useConfig(['keyboardModel'])
   return (
@@ -298,6 +307,7 @@ const ACTIONS: Partial<Record<PeripheralId, (props: { id: PeripheralId }) => Rea
   chair: ChairActions,
   keyboard: KeyboardActions,
   streamdeck: StreamDeckActions,
+  urx44: AudioActions,
 }
 
 /** Settings of the selected item, shown in the selection panel. */
