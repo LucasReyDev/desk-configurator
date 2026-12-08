@@ -24,6 +24,8 @@ export const OWNER_PRESET = {
     "phoneScreenOn": true,
     "chairModel": "eames",
     "audioInterface": "urx44White",
+    "keyboardModel": "node75White",
+    "streamDeckColor": "white",
     "speakersOn": true,
     "speakerAutoHeight": true,
     "speakerStandHeight": 0.85,
@@ -175,7 +177,7 @@ export const OWNER_PRESET = {
       "x": -0.73,
       "z": -0.23,
       "rotY": 0,
-      "visible": true
+      "visible": false
     }
   }
 } as unknown as SavedPreset
