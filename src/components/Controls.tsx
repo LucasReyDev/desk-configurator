@@ -93,7 +93,7 @@ export function Controls() {
       }),
       width: bound('width', { label: 'Largeur (m)', min: 1.4, max: 2.0, step: 0.01 }),
       depth: bound('depth', { label: 'Profondeur (m)', min: 0.7, max: 0.9, step: 0.01 }),
-      thickness: bound('thickness', { label: 'Épaisseur (m)', min: 0.012, max: 0.03, step: 0.001 }),
+      thickness: bound('thickness', { label: 'Épaisseur (m)', min: 0.012, max: 0.04, step: 0.001 }),
       height: bound('height', { label: 'Hauteur (m)', min: 0.7, max: 1.15, step: 0.005 }),
       topMaterial: bound('topMaterial', { label: 'Matériau', options: TOP_MATERIAL_OPTIONS }),
     }),

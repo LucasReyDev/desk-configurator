@@ -700,6 +700,7 @@ const STAND_MIN: Record<SpeakerStandStyle, number> = {
   tripod: TRIPOD.hubMin + TRIPOD.hubToClamp + TRIPOD.clampToPlate + TRIPOD.plate.t + PAD_H,
   plinth: PLINTH.gap + 0.03 + PLINTH.feltH,
   wire: WIRE.feetH + WIRE.base.t + 0.02 + WIRE.top.t + WIRE.padH,
+  shelf: 0,
 }
 
 function Stand({ style, height }: { style: SpeakerStandStyle; height: number }) {
@@ -714,6 +715,8 @@ function Stand({ style, height }: { style: SpeakerStandStyle; height: number }) 
       return <PlinthStand height={height} />
     case 'wire':
       return <WireStand height={height} />
+    case 'shelf':
+      return null
   }
 }
 

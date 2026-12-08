@@ -10,6 +10,7 @@ export const TOP_MATERIAL_OPTIONS: Record<string, TopMaterialId> = {
   'Terrazzo clair / minéral': 'terrazzo',
   'Fenix Noir Mat': 'fenix',
   'Aluminium anodisé': 'alu',
+  'Blanc mat (IKEA Lagkapten)': 'ikeaWhite',
 }
 
 interface TopRecipe {
@@ -57,6 +58,12 @@ const RECIPES: Record<TopMaterialId, TopRecipe> = {
     params: { color: '#b9bcc1', metalness: 0.85, roughness: 0.325 },
     bumpScale: 0.05,
     metallic: true,
+  },
+  ikeaWhite: {
+    textures: () => fineNoise('ikeaWhite', 113, 0.05),
+    params: { color: '#f2f1ed', metalness: 0, roughness: 0.62 },
+    bumpScale: 0.03,
+    metallic: false,
   },
 }
 

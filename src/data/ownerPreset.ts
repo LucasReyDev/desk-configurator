@@ -178,12 +178,12 @@ const CURRENT_PRESET = {
   "name": "Current",
   "savedAt": 1796739414196,
   "config": {
-    "width": 1.5,
-    "depth": 0.75,
-    "thickness": 0.019,
-    "height": 0.74,
-    "topMaterial": "inox",
-    "legStyle": "trestle",
+    "width": 1.6,
+    "depth": 0.8,
+    "thickness": 0.034,
+    "height": 0.804,
+    "topMaterial": "ikeaWhite",
+    "legStyle": "kallax",
     "legInset": 0.15,
     "legMaterial": "walnut",
     "monitorMount": "feet",
@@ -196,7 +196,7 @@ const CURRENT_PRESET = {
     "speakersOn": true,
     "speakerAutoHeight": false,
     "speakerStandHeight": 0.74,
-    "speakerStandStyle": "twin",
+    "speakerStandStyle": "shelf",
     "speakerMirror": true,
     "speakerAutoAim": true,
     "hueOn": true,
@@ -322,15 +322,15 @@ const CURRENT_PRESET = {
       "visible": true
     },
     "speakerL": {
-      "x": -0.9282,
-      "z": -0.1398,
-      "rotY": 0.8627,
+      "x": -0.9925,
+      "z": -0.205,
+      "rotY": 0.8413,
       "visible": true
     },
     "speakerR": {
-      "x": 0.9282,
-      "z": -0.1398,
-      "rotY": -0.8627,
+      "x": 0.9925,
+      "z": -0.205,
+      "rotY": -0.8413,
       "visible": true
     },
     "chair": {

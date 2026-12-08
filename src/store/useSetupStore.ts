@@ -7,7 +7,7 @@ import { aimYaw, listenerPosition, speakerPreset } from '../utils/listening'
 import type { SpeakerPresetId } from '../utils/listening'
 import { OWNER_PRESET, SHIPPED_PRESETS, isShippedPreset } from '../data/ownerPreset'
 
-export type TopMaterialId = 'inox' | 'bamboo' | 'terrazzo' | 'fenix' | 'alu'
+export type TopMaterialId = 'inox' | 'bamboo' | 'terrazzo' | 'fenix' | 'alu' | 'ikeaWhite'
 export type LegStyle =
   | 'trestle'
   | 'trapeze'
@@ -19,6 +19,7 @@ export type LegStyle =
   | 'sled'
   | 'aframe'
   | 'compass'
+  | 'kallax'
 export type LegMaterialId = 'walnut' | 'smokedOak' | 'blackSteel' | 'chrome'
 export type FloorType = 'parquet' | 'concrete'
 export type MonitorMount = 'feet' | 'arm'
@@ -32,7 +33,7 @@ export interface HueBarState {
   on: boolean
   lean: HueLean
 }
-export type SpeakerStandStyle = 'twin' | 'pillar' | 'tripod' | 'plinth' | 'wire'
+export type SpeakerStandStyle = 'twin' | 'pillar' | 'tripod' | 'plinth' | 'wire' | 'shelf'
 export type ChairModel = 'embody' | 'freedom' | 'aeron' | 'gesture' | 'eames'
 export type TransformMode = 'translate' | 'rotate'
 export type CameraView = 'architect' | 'seated' | 'top' | 'detail'

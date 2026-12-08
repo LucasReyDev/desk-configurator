@@ -13,6 +13,7 @@ export const SPEAKER_STAND_LABELS: Record<SpeakerStandStyle, string> = {
   tripod: 'Trépied studio',
   plinth: 'Socle bois massif',
   wire: 'Cadre fil minimaliste',
+  shelf: 'Sans pied (posées sur le Kallax)',
 }
 
 export const CHAIR_LABELS: Record<ChairModel, string> = {
@@ -40,4 +41,5 @@ export const LEG_STYLE_OPTIONS: Record<string, LegStyle> = {
   'Pieds luge (traîneau)': 'sled',
   'Chevalet en A métal': 'aframe',
   'Pieds compas (mid-century)': 'compass',
+  'Kallax 2x2 (IKEA)': 'kallax',
 }

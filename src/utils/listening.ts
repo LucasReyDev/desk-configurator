@@ -21,8 +21,13 @@ export const TWEETER_HEIGHT = SPEAKER_SIZE.h / 2
 
 /** Stand height: automatic puts the tweeter at ear height. */
 export function speakerStandHeight(
-  c: Pick<SetupConfig, 'height' | 'depth' | 'speakerAutoHeight' | 'speakerStandHeight'>,
+  c: Pick<
+    SetupConfig,
+    'height' | 'depth' | 'thickness' | 'legStyle' | 'speakerAutoHeight' | 'speakerStandHeight' | 'speakerStandStyle'
+  >,
 ) {
+  // no stand: the speakers rest on the Kallax tops (the plate's underside), or on the floor without them
+  if (c.speakerStandStyle === 'shelf') return c.legStyle === 'kallax' ? c.height - c.thickness : 0
   if (!c.speakerAutoHeight) return c.speakerStandHeight
   return Math.max(0.3, listenerPosition(c).y - TWEETER_HEIGHT)
 }

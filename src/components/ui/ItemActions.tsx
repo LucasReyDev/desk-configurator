@@ -330,7 +330,7 @@ function PlateActions() {
         <Slider value={c.height} min={0.7} max={1.15} step={0.005} format={cm} onChange={(v) => apply({ height: v })} />
       </Row>
       <Row label="Épaisseur">
-        <Slider value={c.thickness} min={0.012} max={0.03} step={0.001} format={cm} onChange={(v) => apply({ thickness: v })} />
+        <Slider value={c.thickness} min={0.012} max={0.04} step={0.001} format={cm} onChange={(v) => apply({ thickness: v })} />
       </Row>
       <Row label="Matériau">
         <Select value={c.topMaterial} options={TOP_LABELS} onChange={(v) => apply({ topMaterial: v })} />
