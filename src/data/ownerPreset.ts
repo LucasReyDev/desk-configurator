@@ -17,7 +17,7 @@ export const OWNER_PRESET = {
     "legInset": 0.15,
     "legMaterial": "walnut",
     "monitorMount": "arm",
-    "armHeight": 0.13,
+    "armHeight": 0.115,
     "screenBrightness": 3,
     "macbookMode": "closedVertical",
     "dockOrientation": "flat",
@@ -185,7 +185,7 @@ export const OWNER_PRESET = {
 /** The owner's second saved layout ("Current"). */
 const CURRENT_PRESET = {
   "name": "Current",
-  "savedAt": 1796739414196,
+  "savedAt": 1796745496705,
   "config": {
     "width": 1.6,
     "depth": 0.8,
@@ -240,6 +240,7 @@ const CURRENT_PRESET = {
     "wallGap": 0.05,
     "decorOn": true,
     "windowsOn": true,
+    "timeOfDay": "day",
     "envIntensity": 0.55,
     "sunIntensity": 1.6,
     "realtimeReflections": true,
@@ -262,14 +263,14 @@ const CURRENT_PRESET = {
       "visible": true
     },
     "urx44": {
-      "x": -0.5543,
-      "z": -0.0679,
-      "rotY": 0.0755,
+      "x": -0.5691711233681751,
+      "z": -0.04164597542266783,
+      "rotY": -0.011766462599716481,
       "visible": true
     },
     "streamdeck": {
-      "x": -0.3431,
-      "z": -0.1144,
+      "x": -0.4190804853951112,
+      "z": -0.04721908373141438,
       "rotY": 0.0327,
       "visible": true
     },
@@ -352,7 +353,7 @@ const CURRENT_PRESET = {
       "visible": true
     },
     "ps5": {
-      "x": -0.735,
+      "x": -0.7280000000000001,
       "z": -0.25,
       "rotY": 0,
       "visible": true
