@@ -64,6 +64,16 @@ body,
   color: var(--muted);
 }
 
+/* night: the title sits on a dark scene */
+.overlay--night .brand {
+  color: #f2f0ec;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+
+.overlay--night .brand span {
+  color: rgba(242, 240, 236, 0.65);
+}
+
 .panel {
   background: var(--panel-bg);
   backdrop-filter: blur(14px) saturate(1.4);

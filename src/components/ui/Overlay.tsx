@@ -219,8 +219,9 @@ function Credits() {
 }
 
 export function Overlay() {
+  const night = useSetupStore((s) => s.config.timeOfDay === 'night')
   return (
-    <div className="overlay">
+    <div className={night ? 'overlay overlay--night' : 'overlay'}>
       <div className="overlay__top">
         <h1 className="brand">
           Desk Setup <span>Configurator</span>
