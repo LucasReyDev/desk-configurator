@@ -20,6 +20,7 @@ export type PeripheralId =
   | 'speakerL'
   | 'speakerR'
   | 'chair'
+  | 'ps5'
 
 /** Plate items live in plate-local space (y = 0 is the top); floor items in world space. */
 export type Surface = 'plate' | 'floor'
@@ -155,6 +156,15 @@ export const PERIPHERALS: Record<PeripheralId, PeripheralSpec> = {
     // five-star base about 70 cm across; the model is picked in the config
     size: { w: 0.7, d: 0.7, h: 1.15 },
     footprint: { hx: 0.34, hz: 0.34 },
+    listed: true,
+  },
+  ps5: {
+    id: 'ps5',
+    label: 'Sony PlayStation 5 (2020)',
+    surface: 'plate',
+    // 390 x 104 x 260 mm standing (Sony), on its round vertical stand
+    size: { w: 0.104, d: 0.26, h: 0.402 },
+    footprint: { hx: 0.072, hz: 0.13 },
     listed: true,
   },
 }

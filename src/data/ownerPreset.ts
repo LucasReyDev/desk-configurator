@@ -170,6 +170,12 @@ export const OWNER_PRESET = {
       "z": 0.7,
       "rotY": 3.1416,
       "visible": true
+    },
+    "ps5": {
+      "x": -0.73,
+      "z": -0.23,
+      "rotY": 0,
+      "visible": true
     }
   }
 } as unknown as SavedPreset
@@ -341,6 +347,12 @@ const CURRENT_PRESET = {
       "x": 0,
       "z": 0.7,
       "rotY": 3.1416,
+      "visible": true
+    },
+    "ps5": {
+      "x": -0.735,
+      "z": -0.25,
+      "rotY": 0,
       "visible": true
     }
   }

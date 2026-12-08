@@ -8,6 +8,7 @@ import { Monitor } from './Monitor'
 import { MacBook } from './MacBook'
 import { AudioInterface } from './AudioInterface'
 import { YamahaAG03 } from './YamahaAG03'
+import { PlayStation5 } from './PlayStation5'
 import { StreamDeck } from './StreamDeck'
 import { Keyboard } from './Keyboard'
 import { Mouse } from './Mouse'
@@ -51,6 +52,9 @@ export function Peripherals() {
         </Movable>
         <Movable id="streamdeck">
           <StreamDeck />
+        </Movable>
+        <Movable id="ps5">
+          <PlayStation5 />
         </Movable>
         <Movable id="keyboard">
           <Keyboard />

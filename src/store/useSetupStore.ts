@@ -226,6 +226,8 @@ export const DEFAULT_PLACEMENTS: Placements = {
   speakerR: { ...DEFAULT_SPEAKERS.speakerR, visible: true },
   // seated position, turned toward the desk
   chair: p(0, DEFAULT_CONFIG.depth / 2 + 0.3, Math.PI),
+  // shown from the visibility list or the presets
+  ps5: { ...p(-0.74, -0.25), visible: false },
 }
 
 /**
