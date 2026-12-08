@@ -11,16 +11,17 @@ import { useGLTF } from '@react-three/drei'
 
 const probes = new Map<string, Promise<boolean>>()
 
-/** Vite answers unknown paths with index.html, so check the glTF magic bytes. */
+/**
+ * HEAD probe: static hosts answer 404 for a missing file, and the Vite dev
+ * server answers unknown paths with index.html, hence the content-type test.
+ * (A Range request used to read the magic bytes, but a CDN-cached partial
+ * response then fed the GLB loader 4 bytes instead of the file.)
+ */
 function probeGlb(url: string): Promise<boolean> {
   let p = probes.get(url)
   if (!p) {
-    p = fetch(url, { headers: { Range: 'bytes=0-3' } })
-      .then(async (res) => {
-        if (!res.ok) return false
-        const buf = new Uint8Array(await res.arrayBuffer())
-        return buf.length >= 4 && String.fromCharCode(buf[0], buf[1], buf[2], buf[3]) === 'glTF'
-      })
+    p = fetch(url, { method: 'HEAD' })
+      .then((res) => res.ok && !(res.headers.get('content-type') ?? '').includes('text/html'))
       .catch(() => false)
     probes.set(url, p)
   }
