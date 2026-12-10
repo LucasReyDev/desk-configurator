@@ -481,6 +481,70 @@ function WireStand({ height }: { height: number }) {
   )
 }
 
+/*
+ * Norstone Stylum 3, argent satin (80 cm, from Norstone's product page and
+ * photos): a 250 x 250 mm base plate on four spikes with protective discs,
+ * two touching round columns (a thick one in front, a thinner one behind),
+ * and a 165 x 220 mm top plate with four spikes up into the speaker.
+ */
+const STYLUM = {
+  footH: 0.016,
+  base: { w: 0.25, t: 0.006, d: 0.25, corner: 0.105 },
+  top: { w: 0.165, t: 0.005, d: 0.22, corner: [0.07, 0.097] as [number, number] },
+  front: { r: 0.0375, z: 0.03 },
+  rear: { r: 0.03, z: -0.033 },
+  spikeH: 0.007,
+}
+
+function StylumStand({ height }: { height: number }) {
+  const m = getMaterials()
+  const satin = useMemo(
+    () => new THREE.MeshPhysicalMaterial({ color: '#bfc1c4', roughness: 0.4, metalness: 0.3, clearcoat: 0.3, clearcoatRoughness: 0.4 }),
+    [],
+  )
+  useEffect(() => () => satin.dispose(), [satin])
+  const { footH, base, top, front, rear, spikeH } = STYLUM
+  const baseTop = footH + base.t
+  const topBottom = height - spikeH - top.t
+  const columnH = topBottom - baseTop + 0.002
+  return (
+    <group>
+      {/* floor spikes resting in their discs, knurled lock nuts on the plate */}
+      {corners(base.corner, base.corner).map(([x, z]) => (
+        <group key={`f${x}${z}`} position={[x, 0, z]}>
+          <mesh position={[0, 0.0015, 0]} material={m.standSteel} receiveShadow>
+            <cylinderGeometry args={[0.011, 0.012, 0.003, 24]} />
+          </mesh>
+          <mesh position={[0, 0.003 + (footH - 0.003) / 2, 0]} rotation={[Math.PI, 0, 0]} material={m.standSteel} castShadow>
+            <cylinderGeometry args={[0.0045, 0.0012, footH - 0.003, 12]} />
+          </mesh>
+          <mesh position={[0, baseTop + 0.003, 0]} material={satin} castShadow>
+            <cylinderGeometry args={[0.0062, 0.0062, 0.006, 16]} />
+          </mesh>
+        </group>
+      ))}
+      <RoundedBox args={[base.w, base.t, base.d]} radius={0.0025} smoothness={2} position={[0, footH + base.t / 2, 0]} material={satin} castShadow receiveShadow />
+      {[front, rear].map((c) => (
+        <mesh key={c.z} position={[0, baseTop - 0.001 + columnH / 2, c.z]} material={satin} castShadow receiveShadow>
+          <cylinderGeometry args={[c.r, c.r, columnH, 40]} />
+        </mesh>
+      ))}
+      <RoundedBox args={[top.w, top.t, top.d]} radius={0.002} smoothness={2} position={[0, topBottom + top.t / 2, 0]} material={satin} castShadow receiveShadow />
+      {/* spikes up into the speaker, nuts under the plate */}
+      {corners(top.corner[0], top.corner[1]).map(([x, z]) => (
+        <group key={`t${x}${z}`} position={[x, 0, z]}>
+          <mesh position={[0, topBottom + top.t + spikeH / 2, 0]} material={m.standSteel} castShadow>
+            <cylinderGeometry args={[0.0008, 0.003, spikeH, 12]} />
+          </mesh>
+          <mesh position={[0, topBottom - 0.0025, 0]} material={m.standSteel} castShadow>
+            <cylinderGeometry args={[0.005, 0.005, 0.005, 6]} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  )
+}
+
 /** Lowest pad height per style, so the shortest column never inverts or self-intersects. */
 const STAND_MIN: Record<SpeakerStandStyle, number> = {
   twin: FOOT_H + BASE.t + 0.02 + TOP.t + PAD_H,
@@ -488,6 +552,7 @@ const STAND_MIN: Record<SpeakerStandStyle, number> = {
   tripod: TRIPOD.hubMin + TRIPOD.hubToClamp + TRIPOD.clampToPlate + TRIPOD.plate.t + PAD_H,
   plinth: PLINTH.gap + 0.03 + PLINTH.feltH,
   wire: WIRE.feetH + WIRE.base.t + 0.02 + WIRE.top.t + WIRE.padH,
+  stylum3: STYLUM.footH + STYLUM.base.t + 0.02 + STYLUM.top.t + STYLUM.spikeH,
   shelf: 0,
 }
 
@@ -503,6 +568,8 @@ function Stand({ style, height }: { style: SpeakerStandStyle; height: number }) 
       return <PlinthStand height={height} />
     case 'wire':
       return <WireStand height={height} />
+    case 'stylum3':
+      return <StylumStand height={height} />
     case 'shelf':
       return null
   }

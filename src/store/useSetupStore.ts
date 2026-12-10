@@ -33,7 +33,7 @@ export interface HueBarState {
   on: boolean
   lean: HueLean
 }
-export type SpeakerStandStyle = 'twin' | 'pillar' | 'tripod' | 'plinth' | 'wire' | 'shelf'
+export type SpeakerStandStyle = 'twin' | 'pillar' | 'tripod' | 'plinth' | 'wire' | 'stylum3' | 'shelf'
 export type ChairModel = 'embody' | 'freedom' | 'aeron' | 'gesture' | 'eames'
 export type KeyboardModel = 'k8' | 'node75White' | 'node75Gray'
 export type DeviceColor = 'black' | 'white'

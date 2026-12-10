@@ -13,6 +13,7 @@ export const SPEAKER_STAND_LABELS: Record<SpeakerStandStyle, string> = {
   tripod: 'Trépied studio',
   plinth: 'Socle bois massif',
   wire: 'Cadre fil minimaliste',
+  stylum3: 'Norstone Stylum 3 (argent satin)',
   shelf: 'Sans pied (posées sur le Kallax)',
 }
 
