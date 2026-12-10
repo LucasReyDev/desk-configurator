@@ -90,10 +90,13 @@ export function Controls() {
           '150x75': () => store().applyConfig({ width: 1.5, depth: 0.75 }),
           '160x80': () => store().applyConfig({ width: 1.6, depth: 0.8 }),
           '180x80': () => store().applyConfig({ width: 1.8, depth: 0.8 }),
+          // the La Redoute tubular desk as sold: walnut top, chrome loops, cabinet and shelves
+          'Tube 155x60': () =>
+            store().applyConfig({ width: 1.55, depth: 0.6, height: 0.73, thickness: 0.022, topMaterial: 'walnut', legStyle: 'bauhaus' }),
         },
       }),
       width: bound('width', { label: 'Largeur (m)', min: 1.4, max: 2.0, step: 0.01 }),
-      depth: bound('depth', { label: 'Profondeur (m)', min: 0.7, max: 0.9, step: 0.01 }),
+      depth: bound('depth', { label: 'Profondeur (m)', min: 0.55, max: 0.9, step: 0.01 }),
       thickness: bound('thickness', { label: 'Épaisseur (m)', min: 0.012, max: 0.04, step: 0.001 }),
       height: bound('height', { label: 'Hauteur (m)', min: 0.7, max: 1.15, step: 0.005 }),
       topMaterial: bound('topMaterial', { label: 'Matériau', options: TOP_MATERIAL_OPTIONS }),

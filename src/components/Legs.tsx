@@ -8,6 +8,7 @@ import { Hairpin, XFrame, SidePanels } from './legs/LegsExtraA'
 import { Sled, AFrame, Compass } from './legs/LegsExtraB'
 import { getMaterials } from '../materials/common'
 import { KallaxLegs } from './legs/Kallax'
+import { Bauhaus } from './legs/Bauhaus'
 
 /** Architect trestles: an A-frame per side, splayed front to back. */
 function Trestles({ width, depth, underside, inset, mats }: LegProps) {
@@ -204,6 +205,9 @@ export function Legs() {
       break
     case 'kallax':
       content = <KallaxLegs {...props} />
+      break
+    case 'bauhaus':
+      content = <Bauhaus {...props} />
       break
   }
   return <group>{content}</group>

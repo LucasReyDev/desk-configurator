@@ -12,6 +12,8 @@ export const LEG_MATERIAL_OPTIONS: Record<string, LegMaterialId> = {
 }
 
 export const walnutTextures = () => wood('walnut', 81, { light: '#6e4b33', dark: '#3a2516', pore: '#1d120a' })
+/** Lighter walnut veneer: the tubular desk's top, cabinet and shelves. */
+export const walnutVeneer = () => wood('walnutTop', 87, { light: '#8d6243', dark: '#5c3c26', pore: '#2c1b0f' })
 const smokedOakTextures = () => wood('smokedOak', 91, { light: '#8c7862', dark: '#574636', pore: '#2b2219' })
 
 function woodMaterial(set: TextureSet, rotation: number, roughness: number) {

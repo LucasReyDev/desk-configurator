@@ -57,4 +57,5 @@ export const LEG_STYLE_OPTIONS: Record<string, LegStyle> = {
   'Chevalet en A métal': 'aframe',
   'Pieds compas (mid-century)': 'compass',
   'Kallax 2x2 (IKEA)': 'kallax',
+  'Tube chromé, caisson et étagères (La Redoute)': 'bauhaus',
 }

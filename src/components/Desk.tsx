@@ -15,6 +15,7 @@ import type { ThreeEvent } from '@react-three/fiber'
 import type { DeskPart } from '../store/useSetupStore'
 import { LITE } from '../utils/quality'
 import { deskPartRegistry } from '../store/objectRegistry'
+import { BAUHAUS_CORNER_R } from './legs/Bauhaus'
 
 /**
  * Realtime reflections for metallic plates: a cube camera renders the scene
@@ -103,8 +104,44 @@ function focusHandlers(part: DeskPart) {
   }
 }
 
+/**
+ * Plate with rounded corners in plan, centered like the RoundedBoxGeometry it
+ * replaces, with UVs spanning 0..1 over the plate so the material repeats hold.
+ */
+function roundedPlate(width: number, thickness: number, depth: number, r: number) {
+  const w = width / 2
+  const d = depth / 2
+  const edge = Math.min(0.002, thickness / 4)
+  const s = new THREE.Shape()
+  s.moveTo(-w + r, -d)
+  s.lineTo(w - r, -d)
+  s.quadraticCurveTo(w, -d, w, -d + r)
+  s.lineTo(w, d - r)
+  s.quadraticCurveTo(w, d, w - r, d)
+  s.lineTo(-w + r, d)
+  s.quadraticCurveTo(-w, d, -w, d - r)
+  s.lineTo(-w, -d + r)
+  s.quadraticCurveTo(-w, -d, -w + r, -d)
+  const g = new THREE.ExtrudeGeometry(s, {
+    depth: thickness - 2 * edge,
+    bevelEnabled: true,
+    bevelSize: edge,
+    bevelThickness: edge,
+    bevelSegments: 2,
+    curveSegments: 10,
+  })
+  // shape (x, y) becomes plan (x, z); the extrusion becomes the thickness
+  g.rotateX(Math.PI / 2)
+  g.translate(0, thickness / 2 - edge, 0)
+  const pos = g.attributes.position
+  const uv = g.attributes.uv
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) + w) / width, (pos.getZ(i) + d) / depth)
+  g.computeVertexNormals()
+  return g
+}
+
 export function Desk() {
-  const { width, depth, thickness, height, topMaterial, realtimeReflections } = useSetupStore(
+  const { width, depth, thickness, height, topMaterial, realtimeReflections, roundCorners } = useSetupStore(
     useShallow((s) => ({
       width: s.config.width,
       depth: s.config.depth,
@@ -112,6 +149,7 @@ export function Desk() {
       height: s.config.height,
       topMaterial: s.config.topMaterial,
       realtimeReflections: s.config.realtimeReflections,
+      roundCorners: s.config.legStyle === 'bauhaus',
     })),
   )
   const material = useTopMaterial(topMaterial, width, depth)
@@ -127,8 +165,11 @@ export function Desk() {
     }
   }, [])
   const geometry = useMemo(
-    () => new RoundedBoxGeometry(width, thickness, depth, 3, Math.min(0.003, thickness / 3)),
-    [width, thickness, depth],
+    () =>
+      roundCorners
+        ? roundedPlate(width, thickness, depth, BAUHAUS_CORNER_R)
+        : new RoundedBoxGeometry(width, thickness, depth, 3, Math.min(0.003, thickness / 3)),
+    [width, thickness, depth, roundCorners],
   )
   useEffect(() => () => geometry.dispose(), [geometry])
 

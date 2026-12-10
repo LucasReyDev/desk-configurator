@@ -7,7 +7,7 @@ import { aimYaw, listenerPosition, speakerPreset } from '../utils/listening'
 import type { SpeakerPresetId } from '../utils/listening'
 import { OWNER_PRESET, SHIPPED_PRESETS, isShippedPreset } from '../data/ownerPreset'
 
-export type TopMaterialId = 'inox' | 'bamboo' | 'terrazzo' | 'fenix' | 'alu' | 'ikeaWhite'
+export type TopMaterialId = 'inox' | 'bamboo' | 'terrazzo' | 'fenix' | 'alu' | 'ikeaWhite' | 'walnut'
 export type LegStyle =
   | 'trestle'
   | 'trapeze'
@@ -20,6 +20,7 @@ export type LegStyle =
   | 'aframe'
   | 'compass'
   | 'kallax'
+  | 'bauhaus'
 export type LegMaterialId = 'walnut' | 'smokedOak' | 'blackSteel' | 'chrome'
 export type FloorType = 'parquet' | 'concrete'
 export type MonitorMount = 'feet' | 'arm'
