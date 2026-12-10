@@ -114,7 +114,10 @@ export function Bauhaus({ width, depth, underside }: LegProps) {
       )
     // shelves: a U of tube under each, from the rear vertical out round the end to the front one
     const shelfD = Math.min(0.42, depth - 0.16)
-    const shelfYs = [underside * 0.47, underside * 0.73]
+    // measured on the front photo: the shelf tubes sit at 0.347 and 0.669 of the
+    // way from the floor tube to the top tube (25 and 47 cm on the real desk),
+    // splitting it in near-equal thirds; y is each slab's underside, on its tube
+    const shelfYs = [0.347, 0.669].map((t) => yFloor + t * (yTop - yFloor) + TUBE_R)
     const shelfTubes = shelfYs.map((y) =>
       tube(
         [
